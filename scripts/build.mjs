@@ -75,7 +75,7 @@ function page(product, collection = homeCatalog) {
     __EYEBROW__: isChristmas ? 'PARA A SUA CELEBRAÇÃO' : 'ESCOLHA A SUA DOÇURA',
     __HEADING__: isChristmas ? 'Catálogo de Natal' : 'Nosso catálogo',
     __INTRO__: isChristmas ? 'Sobremesas grandes para compartilhar.<br>Escolha seus favoritos e consulte os detalhes pelo WhatsApp.' : 'De colher, em camadas, para saborear.<br>Encontre o doce que combina com você.',
-    __CATALOG_NOTICE__: isChristmas ? '<div class="christmas-notice"><strong>Encomendas de Natal</strong><p>Tamanhos, valores, prazos e entrega ou retirada serão confirmados no atendimento. As fotografias desta seleção serão adicionadas em breve.</p></div>' : '',
+    __CATALOG_NOTICE__: isChristmas ? '<div class="christmas-notice"><strong>Encomendas de Natal</strong><p>Tamanhos, valores, prazos e entrega ou retirada serão confirmados no atendimento. Mais fotos serão adicionadas em breve.</p></div>' : '',
     __FILTERS__: filters, __PRODUCTS__: visible.map(p => productCard(p, showPrices)).join(''),
     __DATA__: JSON.stringify({ settings, products, collection }).replace(/</g, '\\u003c')
   };
