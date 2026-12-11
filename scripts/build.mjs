@@ -33,7 +33,13 @@ for (const p of [...source.products, ...christmas.products.map(p => ({ ...p, col
   // Projeção explícita: campos internos nunca são copiados ao frontend.
   const collection = p.collection || 'tradicional';
   if (!['natal', 'tradicional'].includes(collection)) fail('coleção');
-  products.push({ collection, id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
+  const gallery = [];
+  for (const photo of p.gallery ?? []) {
+    const filename = await image(photo.image);
+    if (!filename) fail('imagem da galeria');
+    gallery.push({ image: filename, alt: text(photo.alt, 160, 'descrição da imagem') });
+  }
+  products.push({ collection, id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), gallery, priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
 }
 const configured = source.settings || {};
 const whatsappNumber = process.env.PUBLIC_WHATSAPP_NUMBER ?? configured.whatsappNumber ?? '';

@@ -42,19 +42,52 @@ function renderProducts() {
   $('#result-count').textContent = `${visible.length} ${visible.length === 1 ? 'doce para descobrir' : 'doces para descobrir'}`;
   document.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('active', b.dataset.filter === category); b.setAttribute('aria-pressed', String(b.dataset.filter === category)); });
 }
-function imageMarkup(p, image) { return image ? `<img class="detail-photo" src="/images/${escape(image)}" alt="${escape(p.name)}" width="960" height="1440">` : '<div class="detail-photo photo-pending"><img src="/images/mini-transparent.webp" alt=""><span>Fotografia em breve</span></div>'; }
+function renderDetailImages(container, product, cover) {
+  const photos = [...(cover ? [{ image: cover, alt: product.name }] : []), ...(product.gallery ?? [])];
+  const first = photos[0];
+  container.innerHTML = first ? `<img class="detail-photo" src="/images/${escape(first.image)}" alt="${escape(first.alt)}" width="960" height="1440">` : '<div class="detail-photo photo-pending"><img src="/images/mini-transparent.webp" alt=""><span>Fotografia em breve</span></div>';
+  if (photos.length < 2) return;
+
+  container.insertAdjacentHTML('beforeend', `<div class="gallery-controls" role="group" aria-label="Fotos do produto">
+    <button type="button" aria-label="Foto anterior">‹</button>
+    <span role="status" aria-atomic="true"></span>
+    <button type="button" aria-label="Próxima foto">›</button>
+  </div>`);
+  const photo = container.querySelector('.detail-photo');
+  const controls = container.querySelector('.gallery-controls');
+  const status = controls.querySelector('[role="status"]');
+  const [previous, next] = controls.querySelectorAll('button');
+  let current = 0;
+  function showPhoto(index) {
+    current = (index + photos.length) % photos.length;
+    photo.src = '/images/' + photos[current].image;
+    photo.alt = photos[current].alt;
+    status.textContent = `${current + 1} de ${photos.length}`;
+    status.setAttribute('aria-label', `Foto ${status.textContent}. ${photo.alt}`);
+  }
+  previous.onclick = () => showPhoto(current - 1);
+  next.onclick = () => showPhoto(current + 1);
+  controls.onkeydown = event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showPhoto(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  };
+  showPhoto(0);
+}
 function showProduct(id, changeUrl = true) {
   const p = products.find(p => p.id === id);
   if (!p) return;
   let variantId = p.variants[0]?.id || '';
   let count = 1;
-  productDialog.innerHTML = `<button data-close class="close detail-close" aria-label="Fechar detalhes">×</button><div class="detail-image">${imageMarkup(p, selection(p, variantId).image)}</div><div class="detail-copy"><p class="eyebrow">${escape(p.category)}</p><h2>${escape(p.name)}</h2><p>${escape(p.description)}</p><p class="stock">${availability[p.availability]}</p>${p.variants.length ? `<fieldset><legend>Escolha seu sabor</legend><div class="variants">${p.variants.map((v, i) => `<label><input type="radio" name="variant" value="${escape(v.id)}" ${i === 0 ? 'checked' : ''}><span>${escape(v.name)}</span></label>`).join('')}</div></fieldset>` : ''}<strong id="detail-price" ${settings.showPrices ? '' : 'hidden'}>${money(selection(p, variantId).price)}</strong><div class="detail-actions"><div class="quantity"><button id="detail-minus" aria-label="Diminuir quantidade">−</button><output id="detail-quantity">1</output><button id="detail-plus" aria-label="Aumentar quantidade">+</button></div><button class="button primary" id="detail-add" ${p.availability === 'indisponivel' ? 'disabled' : ''}>${p.availability === 'indisponivel' ? 'Indisponível' : 'Adicionar à sacola'} <span>+</span></button></div><p class="fine-print">Disponibilidade, valores e prazo de produção serão confirmados no atendimento. Para restrições alimentares, consulte a composição antes de encomendar.</p><button class="share" id="share-product">Compartilhar este doce ↗</button></div>`;
+  productDialog.innerHTML = `<button data-close class="close detail-close" aria-label="Fechar detalhes">×</button><div class="detail-image"></div><div class="detail-copy"><p class="eyebrow">${escape(p.category)}</p><h2>${escape(p.name)}</h2><p>${escape(p.description)}</p><p class="stock">${availability[p.availability]}</p>${p.variants.length ? `<fieldset><legend>Escolha seu sabor</legend><div class="variants">${p.variants.map((v, i) => `<label><input type="radio" name="variant" value="${escape(v.id)}" ${i === 0 ? 'checked' : ''}><span>${escape(v.name)}</span></label>`).join('')}</div></fieldset>` : ''}<strong id="detail-price" ${settings.showPrices ? '' : 'hidden'}>${money(selection(p, variantId).price)}</strong><div class="detail-actions"><div class="quantity"><button id="detail-minus" aria-label="Diminuir quantidade">−</button><output id="detail-quantity">1</output><button id="detail-plus" aria-label="Aumentar quantidade">+</button></div><button class="button primary" id="detail-add" ${p.availability === 'indisponivel' ? 'disabled' : ''}>${p.availability === 'indisponivel' ? 'Indisponível' : 'Adicionar à sacola'} <span>+</span></button></div><p class="fine-print">Disponibilidade, valores e prazo de produção serão confirmados no atendimento. Para restrições alimentares, consulte a composição antes de encomendar.</p><button class="share" id="share-product">Compartilhar este doce ↗</button></div>`;
+  const detailImage = productDialog.querySelector('.detail-image');
+  renderDetailImages(detailImage, p, selection(p, variantId).image);
   if (!productDialog.open) productDialog.showModal();
   if (changeUrl) history.replaceState(null, '', `/produtos/${p.id}/`);
   productDialog.querySelectorAll('[name=variant]').forEach(radio => radio.addEventListener('change', () => {
     variantId = radio.value; const chosen = selection(p, variantId);
     $('#detail-price').textContent = money(chosen.price);
-    productDialog.querySelector('.detail-image').innerHTML = imageMarkup(p, chosen.image);
+    renderDetailImages(detailImage, p, chosen.image);
   }));
   function quantity(value) { count = Math.max(1, Math.min(99, value)); $('#detail-quantity').value = count; }
   $('#detail-minus').onclick = () => quantity(count - 1);

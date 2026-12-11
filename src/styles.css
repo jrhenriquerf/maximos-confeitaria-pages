@@ -79,3 +79,45 @@
 .snow-toggle:hover{color:var(--christmas-red-dark)}
 @media(max-width:700px){.christmas-page .collection-switch{flex-wrap:wrap;padding-bottom:10px}.snow-toggle{min-height:32px;padding:5px 4px;flex-basis:100%;text-align:right;font-size:12px}.snow-near{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.snowfall,.snow-toggle{display:none!important}}
+
+.detail-image:has(.gallery-controls) {
+  display: grid;
+  align-content: start;
+}
+
+.detail-image:has(.gallery-controls) .detail-photo {
+  max-height: 74dvh;
+  object-fit: contain;
+}
+
+.gallery-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.gallery-controls button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 25px;
+  line-height: 1;
+}
+
+.gallery-controls button:hover {
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+@media (max-width: 700px) {
+  .detail-image:has(.gallery-controls) .detail-photo {
+    max-height: 50dvh;
+  }
+}

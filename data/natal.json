@@ -39,6 +39,12 @@
       "category": "Tortas",
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
       "image": "natal-torta-morango.webp",
+      "gallery": [
+        {
+          "image": "natal-torta-morango-fatia.webp",
+          "alt": "Fatia da torta de morango com camadas de creme e chocolate"
+        }
+      ],
       "priceCents": null,
       "availability": "consultar",
       "active": true,
