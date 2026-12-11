@@ -29,11 +29,11 @@
 .collection-switch{display:flex;gap:8px;flex-wrap:wrap;max-width:1500px;margin:0 auto;padding:24px 6%}
 .collection-switch a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px 20px;border:1px solid var(--line);border-radius:4px;font-size:14px}
 .collection-switch a[aria-current=page]{background:var(--chocolate);color:var(--paper);border-color:var(--chocolate)}
-.christmas-page{--terracotta:#8e343b;--gold:#ae8e52}
-.christmas-page .top-note{background:#173d32;font-size:12px;letter-spacing:.8px}
-.christmas-page .collection-switch a[aria-current=page]{background:#173d32;border-color:#173d32}
+.christmas-page{--terracotta:#a42e36;--gold:#ae8e52;--christmas-red:#a42e36;--christmas-red-dark:#81232a}
+.christmas-page .top-note{background:var(--christmas-red);font-size:12px;letter-spacing:.8px}
+.christmas-page .collection-switch a[aria-current=page]{background:var(--christmas-red);border-color:var(--christmas-red)}
 .christmas-page .catalog.section,.traditional-page .catalog.section{padding-top:0}
-.christmas-page .section-heading{padding:36px;border-radius:5px;background:#173d32;color:#fff8e8;gap:28px;border-bottom:3px solid #ae8e52;align-items:center}
+.christmas-page .section-heading{padding:36px;border-radius:5px;background:#173d32;color:#fff8e8;gap:28px;border-left:6px solid var(--christmas-red);border-bottom:3px solid #ae8e52;align-items:center}
 .christmas-page .section-heading .eyebrow{color:#e4cc9c;font-size:12px;letter-spacing:1.7px}
 .christmas-page .section-heading h1{font-size:48px}
 .christmas-page .section-heading h1>span{color:#d9b97a}
@@ -53,3 +53,14 @@
 .christmas-page .catalog-note{font-size:13px}
 @media(max-width:700px){.collection-switch{padding:18px 5%;gap:8px;flex-wrap:nowrap}.collection-switch a{flex:1;font-size:13px;padding:12px 8px}.christmas-page .top-note{font-size:10px}.christmas-page .section-heading{padding:25px 21px}.christmas-page .section-heading h1{font-size:36px}.christmas-page .section-heading>p{font-size:15px;margin-top:16px}.christmas-notice{margin-bottom:23px;padding-left:13px}.christmas-notice p{font-size:13px}.christmas-page .product-body h3{font-size:20px}.christmas-page .description{font-size:13px}.christmas-page .stock{font-size:10px}.christmas-page .product-bottom{font-size:11px}.christmas-placeholder>img{width:58%;margin-bottom:9px}.christmas-placeholder>span:not(.photo-open){font-size:11px}.christmas-page .filters button{font-size:13px}.christmas-page .search input{font-size:14px}}
 @media(max-width:700px){.product-body>.stock{padding-top:9px}}
+
+/* Vermelho natalino em harmonia com o verde e o dourado da seleção. */
+.christmas-page .section-heading .eyebrow{display:inline-block;padding:6px 10px;background:var(--christmas-red);color:#fff8e8;border:1px solid #d5ae6a;border-radius:3px}
+.christmas-page .christmas-notice{background:#f8eae6;border-left-color:var(--christmas-red);border-radius:0 4px 4px 0;padding:16px 20px}
+.christmas-page .christmas-notice strong{color:var(--christmas-red-dark)}
+.christmas-page .filters button.active{background:var(--christmas-red);border-color:var(--christmas-red)}
+.christmas-page .christmas-placeholder{border-top:4px solid var(--christmas-red)}
+.christmas-page .add-circle{color:var(--christmas-red);border-color:#c98285}
+.christmas-page .add-circle:hover{background:var(--christmas-red);border-color:var(--christmas-red);color:#fff8e8}
+.christmas-page .primary,.christmas-page .mobile-bag{background:var(--christmas-red);border-color:var(--christmas-red)}
+.christmas-page .primary:hover:not(:disabled),.christmas-page .mobile-bag:hover{background:var(--christmas-red-dark)}
