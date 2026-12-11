@@ -1,0 +1,103 @@
+{
+  "products": [
+    {
+      "id": "natal-manteiga-escocesa",
+      "name": "Torta de Manteiga Escocesa",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-ganache",
+      "name": "Torta de Ganache",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-maracuja",
+      "name": "Torta de Maracujá",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-morango",
+      "name": "Torta de Morango",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-uva",
+      "name": "Torta de Uva",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-limao-bis",
+      "name": "Torta de Limão (borda de Bis)",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-ferreiro",
+      "name": "Torta de Ferreiro",
+      "category": "Tortas",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-pave-morango",
+      "name": "Pavê de Morango",
+      "category": "Pavês",
+      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "natal-cookie",
+      "name": "Torta Cookie / Cookie",
+      "category": "Cookies",
+      "description": "Apresentação a confirmar. Consulte as opções de encomenda.",
+      "image": null,
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    }
+  ]
+}

@@ -61,3 +61,16 @@ test('sacolas antigas mantêm Branco e Kinder ao separar os cards', async () => 
   ]);
   assert.match(orderMessage(cart, products, '', false), /4x Brownie no Pote com Kinder Bueno/);
 });
+
+
+test('sacola compartilhada conserva sobremesas de Natal e produtos tradicionais', async () => {
+  const regular = JSON.parse(await readFile(new URL('../data/catalog.json', import.meta.url), 'utf8'));
+  const natal = JSON.parse(await readFile(new URL('../data/natal.json', import.meta.url), 'utf8'));
+  const products = [...regular.products, ...natal.products.map(p => ({ ...p, collection: 'natal' }))];
+  const cart = restoreCart([{id:'brownie-supreme',quantity:1},{id:'natal-maracuja',quantity:2}], products);
+  assert.equal(cart.length, 2);
+  const message = orderMessage(cart, products, '', false);
+  assert.match(message, /1x Brownie Supreme/);
+  assert.match(message, /2x Torta de Maracujá \(Natal\)/);
+  assert.doesNotMatch(message, /R\$/);
+});

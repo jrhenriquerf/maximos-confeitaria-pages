@@ -4,7 +4,8 @@
     "instagramUrl": "https://www.instagram.com/confeitaria.maximos/",
     "siteUrl": "https://maximos-confeitaria-catalogo.pages.dev",
     "showPrices": false,
-    "feedbackEndpoint": "https://qpoogxydwbcwufnhewyt.supabase.co/functions/v1/feedback"
+    "feedbackEndpoint": "https://qpoogxydwbcwufnhewyt.supabase.co/functions/v1/feedback",
+    "homeCatalog": "natal"
   },
   "products": [
     {

@@ -1,5 +1,16 @@
 # Maximos Confeitaria — catálogo digital
 
+## Catálogo de Natal
+
+O Natal é a página inicial temporária em `/`. A seleção tradicional continua em `/catalogo/`, com os mesmos produtos, fotos e links individuais. `/natal/` também abre a seleção natalina. Os links de navegação aparecem em desktop e celular, e a sacola compartilha os itens entre as duas seleções.
+
+- Produtos de Natal: `data/natal.json` (nove itens, sem fotos nem preços até a confirmação da marca).
+- Produtos tradicionais e configurações: `data/catalog.json`.
+- Para adicionar uma foto de Natal, salve o arquivo otimizado em `public/images/` e informe seu nome em `image` no respectivo produto. Os identificadores começam com `natal-` e devem permanecer estáveis.
+- Os nomes “Torta de Ferreiro” e “Torta Cookie / Cookie” seguem a lista fornecida. A apresentação do cookie ainda será confirmada.
+- Para voltar o catálogo tradicional à página inicial, altere `settings.homeCatalog` de `natal` para `tradicional` e faça novo build/deploy. Os endereços `/natal/` e `/catalogo/` continuam válidos.
+- A mensagem de WhatsApp identifica os itens dessa seleção com `(Natal)`. Tamanhos, valores, prazos e disponibilidade são combinados no atendimento; não há reserva automática.
+
 Catálogo estático da Maximos Confeitaria, preparado para GitHub + Cloudflare Pages, sem domínio próprio. A coleta em `/avaliar/` se integra ao módulo Feedbacks do sistema via Supabase Edge Function. A sincronização dos produtos com o sistema administrativo continua como etapa futura.
 
 ## Executar

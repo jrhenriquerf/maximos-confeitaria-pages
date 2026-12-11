@@ -1,5 +1,5 @@
-import { escape, money, availability, selection, restoreCart, orderSummary, orderMessage, whatsappUrl, productCard } from './core.mjs';
-const { products, settings } = JSON.parse(document.querySelector('#catalog-data').textContent);
+import { escape, money, availability, selection, restoreCart, orderSummary, orderMessage, whatsappUrl, productCard, catalogPath } from './core.mjs';
+const { products, settings, collection } = JSON.parse(document.querySelector('#catalog-data').textContent);
 const $ = s => document.querySelector(s);
 const productDialog = $('#product-dialog'), cartDialog = $('#cart-dialog');
 let cart = [], category = 'Todos', query = '', note = '', toastTimer;
@@ -20,7 +20,7 @@ function add(id, variantId = '', quantity = 1) {
 }
 function normalize(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function renderProducts() {
-  const visible = products.filter(p => (category === 'Todos' || p.category === category) && normalize(`${p.name} ${p.description} ${p.variants.map(v => v.name).join(' ')}`).includes(normalize(query)));
+  const visible = products.filter(p => p.collection === collection && (category === 'Todos' || p.category === category) && normalize(`${p.name} ${p.description} ${p.variants.map(v => v.name).join(' ')}`).includes(normalize(query)));
   $('#products').innerHTML = visible.length ? visible.map(p => productCard(p, settings.showPrices)).join('') : '<div class="empty"><h3>Nenhum doce encontrado.</h3><p>Experimente outro nome ou outra categoria.</p><button class="button secondary" id="reset-search">Ver todos os doces</button></div>';
   $('#result-count').textContent = `${visible.length} ${visible.length === 1 ? 'doce para descobrir' : 'doces para descobrir'}`;
   document.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('active', b.dataset.filter === category); b.setAttribute('aria-pressed', String(b.dataset.filter === category)); });
@@ -49,7 +49,7 @@ function showProduct(id, changeUrl = true) {
     catch (error) { if (error.name !== 'AbortError') toast(`Copie o endereço do produto na barra do navegador.`); }
   };
 }
-productDialog.addEventListener('close', () => { history.replaceState(null, '', '/#catalogo'); });
+productDialog.addEventListener('close', () => { history.replaceState(null, '', `${catalogPath(collection, settings.homeCatalog)}#catalogo`); });
 function renderCart() {
   cart = restoreCart(cart, products);
   const { rows, total, pending } = orderSummary(cart, products);

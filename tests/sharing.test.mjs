@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HTML', async () => {
@@ -11,8 +11,8 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
     env: { ...process.env, PUBLIC_SITE_URL: '', CF_PAGES_URL: 'https://preview.example.invalid' },
     stdio: 'pipe'
   });
-  const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('property="og:url" content="https://maximos-confeitaria-catalogo.pages.dev/"'));
+  const html = await readFile(new URL('../dist/catalogo/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('property="og:url" content="https://maximos-confeitaria-catalogo.pages.dev/catalogo/"'));
   assert.ok(html.includes('content="https://maximos-confeitaria-catalogo.pages.dev/images/compartilhar-catalogo-v2.jpg"'));
   assert.ok(html.includes('property="og:image:type" content="image/jpeg"'));
   assert.ok(html.includes('property="og:image:width" content="1200"'));
@@ -24,4 +24,24 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   const product = await readFile(new URL('../dist/produtos/brownie-pote-kinder/index.html', import.meta.url), 'utf8');
   assert.ok(product.includes('Brownie no Pote com Kinder Bueno | Maximos Confeitaria'));
   assert.ok(product.includes('content="https://maximos-confeitaria-catalogo.pages.dev/images/brownie-kinder.webp"'));
+  const natal = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const payload = text => JSON.parse(text.match(/<script id="catalog-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(payload(natal).collection, 'natal');
+  assert.equal(payload(html).collection, 'tradicional');
+  assert.deepEqual(payload(natal).products, payload(html).products);
+  assert.equal((natal.match(/<article class="product-card">/g) || []).length, 9);
+  assert.equal((html.match(/<article class="product-card">/g) || []).length, 10);
+  const natalCards = natal.split('<div class="products" id="products">')[1].split('<noscript>')[0];
+  assert.ok(!natalCards.includes('brownie-supreme'));
+  assert.ok(natal.includes('href="/catalogo/"'));
+  assert.ok(html.includes('href="/catalogo/" aria-current="page"'));
+  assert.ok(!/__BODY_CLASS__|__FILTERS__|__COLLECTION_SWITCH__/.test(natal));
+  await access(new URL('../dist/produtos/natal-manteiga-escocesa/index.html', import.meta.url));
+  const natalDetail = await readFile(new URL('../dist/produtos/natal-manteiga-escocesa/index.html', import.meta.url), 'utf8');
+  assert.equal(payload(natalDetail).collection, 'natal');
+  await access(new URL('../dist/avaliar/index.html', import.meta.url));
+  await access(new URL('../dist/natal/index.html', import.meta.url));
+  const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+  assert.ok(sitemap.includes('/catalogo/'));
+  assert.ok(sitemap.includes('/produtos/natal-manteiga-escocesa/'));
 });

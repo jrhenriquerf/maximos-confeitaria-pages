@@ -1,11 +1,12 @@
 import { mkdir, readFile, writeFile, cp, access, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { escape, productCard } from '../src/core.mjs';
+import { escape, productCard, catalogPath } from '../src/core.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
 if (dirname(dist) !== root || !dist.endsWith('dist')) throw new Error('Diretório de saída fora do módulo.');
 const source = JSON.parse(await readFile(resolve(root, 'data/catalog.json'), 'utf8'));
+const christmas = JSON.parse(await readFile(resolve(root, 'data/natal.json'), 'utf8'));
 const fail = message => { throw new Error(`Catálogo inválido: ${message}`); };
 const text = (value, max, label) => typeof value === 'string' && value.trim().length > 0 && value.length <= max ? value : fail(label);
 const price = value => value === null || (Number.isSafeInteger(value) && value >= 0 && value <= 10000000) ? value : fail('preço em centavos');
@@ -16,9 +17,9 @@ const image = async value => {
   await access(resolve(root, 'public/images', value)); return value;
 };
 const seen = new Set();
-if (!Array.isArray(source.products)) fail('lista de produtos');
+if (!Array.isArray(source.products) || !Array.isArray(christmas.products)) fail('lista de produtos');
 const products = [];
-for (const p of source.products) {
+for (const p of [...source.products, ...christmas.products.map(p => ({ ...p, collection: 'natal' }))]) {
   if (typeof p.active !== 'boolean') fail('status ativo');
   if (!p.active) continue;
   const id = slug(p.id); if (seen.has(id)) fail('produto duplicado'); seen.add(id);
@@ -30,7 +31,9 @@ for (const p of source.products) {
     variants.push({ id: vid, name: text(v.name, 120, 'nome da variação'), image: await image(v.image ?? null), priceCents: price(v.priceCents) });
   }
   // Projeção explícita: campos internos nunca são copiados ao frontend.
-  products.push({ id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
+  const collection = p.collection || 'tradicional';
+  if (!['natal', 'tradicional'].includes(collection)) fail('coleção');
+  products.push({ collection, id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
 }
 const configured = source.settings || {};
 const whatsappNumber = process.env.PUBLIC_WHATSAPP_NUMBER ?? configured.whatsappNumber ?? '';
@@ -40,22 +43,56 @@ if (whatsappNumber && !/^[1-9]\d{9,14}$/.test(whatsappNumber)) fail('WhatsApp de
 if (instagramUrl && !/^https:\/\/(www\.)?instagram\.com\/[a-zA-Z0-9_.]+\/?$/.test(instagramUrl)) fail('URL do Instagram');
 if (siteUrl) { const url = new URL(siteUrl); if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') fail('URL pública deve ser uma origem HTTPS'); }
 const showPrices = configured.showPrices !== false;
-const settings = { whatsappNumber, instagramUrl, siteUrl, showPrices };
+const homeCatalog = configured.homeCatalog || 'natal';
+if (!['natal', 'tradicional'].includes(homeCatalog)) fail('catálogo inicial');
+const settings = { whatsappNumber, instagramUrl, siteUrl, showPrices, homeCatalog };
 const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
-const description = 'Brownies, doces no pote e tortas artesanais. Escolha seus favoritos e faça sua encomenda pelo WhatsApp.';
-const serialized = JSON.stringify({ settings, products }).replace(/</g, '\\u003c');
-function page(product) {
-  const path = product ? `/produtos/${product.id}/` : '/';
-  const title = product ? `${product.name} | Maximos Confeitaria` : 'Maximos Confeitaria | Catálogo de doces artesanais';
-  const ogImage = `${siteUrl}/images/${product?.image || 'compartilhar-catalogo-v2.jpg'}`;
-  const replacements = { __TITLE__: escape(title), __DESCRIPTION__: escape(product?.description || description), __OG_IMAGE__: escape(ogImage), __OG_IMAGE_TYPE__: product?.image ? 'image/webp' : 'image/jpeg', __OG_WIDTH__: product?.image ? '960' : '1200', __OG_HEIGHT__: product?.image ? '1440' : '630', __OG_ALT__: escape(product?.name || 'Maximos Confeitaria — catálogo de doces artesanais'), __CANONICAL__: siteUrl ? `<link rel="canonical" href="${escape(siteUrl + path)}"><meta property="og:url" content="${escape(siteUrl + path)}">` : '', __PRODUCTS__: products.map(p => productCard(p, showPrices)).join(''), __DATA__: serialized };
+function page(product, collection = homeCatalog) {
+  if (product) collection = product.collection;
+  const isChristmas = collection === 'natal';
+  const path = product ? `/produtos/${product.id}/` : catalogPath(collection, homeCatalog);
+  const visible = products.filter(p => p.collection === collection);
+  const title = product ? `${product.name} | ${isChristmas ? 'Natal — ' : ''}Maximos Confeitaria` : isChristmas ? 'Catálogo de Natal | Maximos Confeitaria' : 'Maximos Confeitaria | Catálogo de doces artesanais';
+  const description = isChristmas ? 'Sobremesas para compartilhar no Natal. Conheça a seleção da Maximos Confeitaria e consulte tamanhos, valores e disponibilidade pelo WhatsApp.' : 'Brownies, doces no pote e tortas artesanais. Escolha seus favoritos e faça sua encomenda pelo WhatsApp.';
+  const fallbackImage = isChristmas ? 'logo.webp' : 'compartilhar-catalogo-v2.jpg';
+  const image = product?.image || fallbackImage;
+  const squareLogo = image === 'logo.webp';
+  const jpeg = image.endsWith('.jpg');
+  const categories = [...new Set(visible.map(p => p.category))];
+  const filters = ['Todos', ...categories].map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-filter="${escape(c)}" aria-pressed="${i === 0}">${c === 'Todos' ? 'Todos os doces' : escape(c)}</button>`).join('');
+  const switcher = `<nav class="collection-switch" aria-label="Escolher catálogo"><a href="${catalogPath('natal', homeCatalog)}"${isChristmas ? ' aria-current="page"' : ''}>Catálogo de Natal</a><a href="${catalogPath('tradicional', homeCatalog)}"${!isChristmas ? ' aria-current="page"' : ''}>Catálogo tradicional</a></nav>`;
+  const replacements = {
+    __TITLE__: escape(title), __DESCRIPTION__: escape(product?.description || description),
+    __OG_IMAGE__: escape(`${siteUrl}/images/${image}`), __OG_IMAGE_TYPE__: jpeg ? 'image/jpeg' : 'image/webp',
+    __OG_WIDTH__: jpeg ? '1200' : '960', __OG_HEIGHT__: jpeg ? '630' : squareLogo ? '960' : '1440',
+    __OG_ALT__: escape(product?.name || (isChristmas ? 'Maximos Confeitaria — Catálogo de Natal' : 'Maximos Confeitaria — catálogo de doces artesanais')),
+    __CANONICAL__: siteUrl ? `<link rel="canonical" href="${escape(siteUrl + path)}"><meta property="og:url" content="${escape(siteUrl + path)}">` : '',
+    __BODY_CLASS__: isChristmas ? 'christmas-page' : 'traditional-page',
+    __TOP_NOTE__: isChristmas ? 'Natal Maximos · Sobremesas para compartilhar' : 'Confeitaria artesanal · Feito com cuidado, para você.',
+    __COLLECTION_SWITCH__: switcher,
+    __NAV__: `<a href="${catalogPath('natal', homeCatalog)}">Natal</a><a href="${catalogPath('tradicional', homeCatalog)}">Catálogo tradicional</a><a href="#como-pedir">Como pedir</a>`,
+    __EYEBROW__: isChristmas ? 'PARA A SUA CELEBRAÇÃO' : 'ESCOLHA A SUA DOÇURA',
+    __HEADING__: isChristmas ? 'Catálogo de Natal' : 'Nosso catálogo',
+    __INTRO__: isChristmas ? 'Sobremesas grandes para compartilhar.<br>Escolha seus favoritos e consulte os detalhes pelo WhatsApp.' : 'De colher, em camadas, para saborear.<br>Encontre o doce que combina com você.',
+    __CATALOG_NOTICE__: isChristmas ? '<div class="christmas-notice"><strong>Encomendas de Natal</strong><p>Tamanhos, valores, prazos e entrega ou retirada serão confirmados no atendimento. As fotografias desta seleção serão adicionadas em breve.</p></div>' : '',
+    __FILTERS__: filters, __PRODUCTS__: visible.map(p => productCard(p, showPrices)).join(''),
+    __DATA__: JSON.stringify({ settings, products, collection }).replace(/</g, '\\u003c')
+  };
   return template.replace(/__[A-Z_]+__/g, key => replacements[key] ?? key);
 }
 // Apenas a saída gerada deste módulo é substituída.
 await rm(dist, { recursive: true, force: true }); await mkdir(dist, { recursive: true });
 await cp(resolve(root, 'public'), dist, { recursive: true });
 for (const name of ['app.mjs', 'core.mjs', 'styles.css']) await cp(resolve(root, 'src', name), resolve(dist, name));
-await writeFile(resolve(dist, 'index.html'), page());
+for (const collection of ['natal', 'tradicional']) {
+  // Os endereços de cada seleção continuam válidos ao trocar a página inicial.
+  const paths = new Set([catalogPath(collection, homeCatalog), collection === 'natal' ? '/natal/' : '/catalogo/']);
+  for (const path of paths) {
+    const folder = resolve(dist, '.' + path);
+    await mkdir(folder, { recursive: true });
+    await writeFile(resolve(folder, 'index.html'), page(null, collection));
+  }
+}
 const feedbackEndpoint = process.env.PUBLIC_FEEDBACK_URL || configured.feedbackEndpoint || '';
 let feedbackOrigin = '';
 if (feedbackEndpoint) {
@@ -79,7 +116,7 @@ for (const product of products) {
 }
 await writeFile(resolve(dist, '404.html'), '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Página não encontrada | Maximos</title><body style="font-family:Georgia;background:#faf8f4;color:#39261f;padding:10%"><h1>Este doce mudou de lugar.</h1><p>A página que você procurou não está disponível.</p><a href="/">Voltar ao catálogo da Maximos Confeitaria</a></body></html>');
 await writeFile(resolve(dist, 'robots.txt'), `User-agent: *\nAllow: /\n${siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml\n` : ''}`);
-if (siteUrl) await writeFile(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...products.map(p => `/produtos/${p.id}/`)].map(path => `<url><loc>${escape(siteUrl + path)}</loc></url>`).join('')}</urlset>`);
+if (siteUrl) await writeFile(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[catalogPath('natal', homeCatalog), catalogPath('tradicional', homeCatalog), ...products.map(p => `/produtos/${p.id}/`)].map(path => `<url><loc>${escape(siteUrl + path)}</loc></url>`).join('')}</urlset>`);
 console.log(`Build concluído: ${products.length} produtos → ${dist}`);
 if (!whatsappNumber) console.log('WhatsApp pendente: envio de pedidos desativado.');
 if (!siteUrl) console.log('URL pública pendente: canonical e sitemap serão gerados quando PUBLIC_SITE_URL ou CF_PAGES_URL estiver configurado.');
