@@ -64,3 +64,18 @@
 .christmas-page .add-circle:hover{background:var(--christmas-red);border-color:var(--christmas-red);color:#fff8e8}
 .christmas-page .primary,.christmas-page .mobile-bag{background:var(--christmas-red);border-color:var(--christmas-red)}
 .christmas-page .primary:hover:not(:disabled),.christmas-page .mobile-bag:hover{background:var(--christmas-red-dark)}
+
+/* Neve decorativa em camadas, atrás do conteúdo e sem capturar toques. */
+.christmas-page{isolation:isolate;background:radial-gradient(ellipse at 0 20%,#dce6df 0,transparent 48%),radial-gradient(ellipse at 100% 70%,#f0dcd6 0,transparent 50%),#faf8f4}
+.christmas-page>.top-note,.christmas-page>.header,.christmas-page>main,.christmas-page>footer,.christmas-page>.site-credit{position:relative;z-index:1}
+.snowfall{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.snow-layer{position:absolute;inset:-600px -50px -600px;background-repeat:repeat;background-size:600px 600px;animation:snow-fall 32s linear infinite;will-change:transform;pointer-events:none}
+.snow-far{opacity:.65;background-image:radial-gradient(circle at 45px 80px,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 230px 210px,#fff 2px,transparent 3px),radial-gradient(circle at 460px 40px,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 140px 450px,#fff 2px,transparent 3px),radial-gradient(circle at 510px 380px,#fff 1.5px,transparent 2.5px);animation-duration:42s;animation-delay:-13s}
+.snow-middle{opacity:.8;background-image:radial-gradient(circle at 90px 170px,#fff 2.5px,transparent 3.5px),radial-gradient(circle at 360px 290px,#fff 3px,transparent 4px),radial-gradient(circle at 550px 540px,#fff 2px,transparent 3px),radial-gradient(circle at 260px 560px,#fff 2.5px,transparent 3.5px);animation-duration:31s;animation-delay:-21s}
+.snow-near{opacity:.7;background-image:radial-gradient(circle at 170px 45px,#fff 3px,transparent 4.5px),radial-gradient(circle at 470px 190px,#fff 3.5px,transparent 5px),radial-gradient(circle at 60px 530px,#fff 3px,transparent 4.5px);animation-duration:23s;animation-delay:-8s}
+@keyframes snow-fall{0%{transform:translate3d(0,-600px,0)}50%{transform:translate3d(18px,-300px,0)}100%{transform:translate3d(0,0,0)}}
+.snow-paused .snow-layer,.snow-idle .snow-layer{animation-play-state:paused;will-change:auto}
+.snow-toggle{margin-left:auto;align-self:center;border:0;border-bottom:1px solid #a48b71;background:transparent;padding:10px 4px;color:#695744;font-size:12px;min-height:44px}
+.snow-toggle:hover{color:var(--christmas-red-dark)}
+@media(max-width:700px){.christmas-page .collection-switch{flex-wrap:wrap;padding-bottom:10px}.snow-toggle{min-height:32px;padding:5px 4px;flex-basis:100%;text-align:right;font-size:12px}.snow-near{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.snowfall,.snow-toggle{display:none!important}}

@@ -60,7 +60,7 @@ function page(product, collection = homeCatalog) {
   const jpeg = image.endsWith('.jpg');
   const categories = [...new Set(visible.map(p => p.category))];
   const filters = ['Todos', ...categories].map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-filter="${escape(c)}" aria-pressed="${i === 0}">${c === 'Todos' ? 'Todos os doces' : escape(c)}</button>`).join('');
-  const switcher = `<nav class="collection-switch" aria-label="Escolher catálogo"><a href="${catalogPath('natal', homeCatalog)}"${isChristmas ? ' aria-current="page"' : ''}>Catálogo de Natal</a><a href="${catalogPath('tradicional', homeCatalog)}"${!isChristmas ? ' aria-current="page"' : ''}>Catálogo tradicional</a></nav>`;
+  const switcher = `<nav class="collection-switch" aria-label="Escolher catálogo"><a href="${catalogPath('natal', homeCatalog)}"${isChristmas ? ' aria-current="page"' : ''}>Catálogo de Natal</a><a href="${catalogPath('tradicional', homeCatalog)}"${!isChristmas ? ' aria-current="page"' : ''}>Catálogo tradicional</a>${isChristmas ? '<button class="snow-toggle" type="button" aria-pressed="false" hidden>Pausar neve</button>' : ''}</nav>`;
   const replacements = {
     __TITLE__: escape(title), __DESCRIPTION__: escape(product?.description || description),
     __OG_IMAGE__: escape(`${siteUrl}/images/${image}`), __OG_IMAGE_TYPE__: jpeg ? 'image/jpeg' : 'image/webp',
@@ -68,6 +68,7 @@ function page(product, collection = homeCatalog) {
     __OG_ALT__: escape(product?.name || (isChristmas ? 'Maximos Confeitaria — Catálogo de Natal' : 'Maximos Confeitaria — catálogo de doces artesanais')),
     __CANONICAL__: siteUrl ? `<link rel="canonical" href="${escape(siteUrl + path)}"><meta property="og:url" content="${escape(siteUrl + path)}">` : '',
     __BODY_CLASS__: isChristmas ? 'christmas-page' : 'traditional-page',
+    __SEASON_EFFECT__: isChristmas ? '<div class="snowfall" aria-hidden="true"><div class="snow-layer snow-far"></div><div class="snow-layer snow-middle"></div><div class="snow-layer snow-near"></div></div>' : '',
     __TOP_NOTE__: isChristmas ? 'Natal Maximos · Sobremesas para compartilhar' : 'Confeitaria artesanal · Feito com cuidado, para você.',
     __COLLECTION_SWITCH__: switcher,
     __NAV__: `<a href="${catalogPath('natal', homeCatalog)}">Natal</a><a href="${catalogPath('tradicional', homeCatalog)}">Catálogo tradicional</a><a href="#como-pedir">Como pedir</a>`,

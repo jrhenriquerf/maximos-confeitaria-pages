@@ -2,6 +2,23 @@ import { escape, money, availability, selection, restoreCart, orderSummary, orde
 const { products, settings, collection } = JSON.parse(document.querySelector('#catalog-data').textContent);
 const $ = s => document.querySelector(s);
 const productDialog = $('#product-dialog'), cartDialog = $('#cart-dialog');
+const snowToggle = $('.snow-toggle');
+if (snowToggle) {
+  function setSnowPaused(paused) {
+    document.body.classList.toggle('snow-paused', paused);
+    snowToggle.textContent = paused ? 'Retomar neve' : 'Pausar neve';
+    snowToggle.setAttribute('aria-pressed', String(paused));
+  }
+  try { setSnowPaused(localStorage.getItem('maximos-neve-pausada') === '1'); } catch {}
+  snowToggle.hidden = false;
+  snowToggle.addEventListener('click', () => {
+    const paused = !document.body.classList.contains('snow-paused');
+    setSnowPaused(paused);
+    try { localStorage.setItem('maximos-neve-pausada', paused ? '1' : '0'); } catch {}
+  });
+  const idle = () => document.body.classList.toggle('snow-idle', document.hidden);
+  idle(); document.addEventListener('visibilitychange', idle);
+}
 let cart = [], category = 'Todos', query = '', note = '', toastTimer;
 try { cart = restoreCart(JSON.parse(localStorage.getItem('maximos-sacola-v1')), products); } catch { /* Storage indisponível: sacola permanece em memória. */ }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3500); }
