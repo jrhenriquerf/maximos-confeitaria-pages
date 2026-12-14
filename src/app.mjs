@@ -1,4 +1,4 @@
-import { escape, money, availability, selection, restoreCart, orderSummary, orderMessage, whatsappUrl, productCard, catalogPath } from './core.mjs';
+import { escape, money, availability, selection, restoreCart, orderSummary, orderMessage, whatsappUrl, productCard, catalogPath, illustrativeImageLabel } from './core.mjs';
 const { products, settings, collection } = JSON.parse(document.querySelector('#catalog-data').textContent);
 const $ = s => document.querySelector(s);
 const productDialog = $('#product-dialog'), cartDialog = $('#cart-dialog');
@@ -46,6 +46,9 @@ function renderDetailImages(container, product, cover) {
   const photos = [...(cover ? [{ image: cover, alt: product.name }] : []), ...(product.gallery ?? [])];
   const first = photos[0];
   container.innerHTML = first ? `<img class="detail-photo" src="/images/${escape(first.image)}" alt="${escape(first.alt)}" width="960" height="1440">` : '<div class="detail-photo photo-pending"><img src="/images/mini-transparent.webp" alt=""><span>Fotografia em breve</span></div>';
+  if (first && product.illustrative) {
+    container.insertAdjacentHTML('beforeend', `<p class="detail-illustrative-label">${illustrativeImageLabel}</p>`);
+  }
   if (photos.length < 2) return;
 
   container.insertAdjacentHTML('beforeend', `<div class="gallery-controls" role="group" aria-label="Fotos do produto">

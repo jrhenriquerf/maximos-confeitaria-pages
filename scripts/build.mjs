@@ -39,7 +39,7 @@ for (const p of [...source.products, ...christmas.products.map(p => ({ ...p, col
     if (!filename) fail('imagem da galeria');
     gallery.push({ image: filename, alt: text(photo.alt, 160, 'descrição da imagem') });
   }
-  products.push({ collection, id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), gallery, priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
+  products.push({ collection, id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), gallery, illustrative: p.illustrative === true, priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
 }
 const configured = source.settings || {};
 const whatsappNumber = process.env.PUBLIC_WHATSAPP_NUMBER ?? configured.whatsappNumber ?? '';
@@ -68,10 +68,10 @@ function page(product, collection = homeCatalog) {
   const filters = ['Todos', ...categories].map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-filter="${escape(c)}" aria-pressed="${i === 0}">${c === 'Todos' ? 'Todos os doces' : escape(c)}</button>`).join('');
   const switcher = `<nav class="collection-switch" aria-label="Escolher catálogo"><a href="${catalogPath('natal', homeCatalog)}"${isChristmas ? ' aria-current="page"' : ''}>Catálogo de Natal</a><a href="${catalogPath('tradicional', homeCatalog)}"${!isChristmas ? ' aria-current="page"' : ''}>Catálogo tradicional</a>${isChristmas ? '<button class="snow-toggle" type="button" aria-pressed="false" hidden>Pausar neve</button>' : ''}</nav>`;
   const replacements = {
-    __TITLE__: escape(title), __DESCRIPTION__: escape(product?.description || description),
+    __TITLE__: escape(title), __DESCRIPTION__: escape(product?.illustrative ? product.description + ' Imagem meramente ilustrativa.' : product?.description || description),
     __OG_IMAGE__: escape(`${siteUrl}/images/${image}`), __OG_IMAGE_TYPE__: jpeg ? 'image/jpeg' : 'image/webp',
     __OG_WIDTH__: jpeg ? '1200' : '960', __OG_HEIGHT__: jpeg ? '630' : squareLogo ? '960' : '1440',
-    __OG_ALT__: escape(product?.name || (isChristmas ? 'Maximos Confeitaria — Catálogo de Natal' : 'Maximos Confeitaria — catálogo de doces artesanais')),
+    __OG_ALT__: escape(product?.illustrative ? product.name + ' (imagem meramente ilustrativa)' : product?.name || (isChristmas ? 'Maximos Confeitaria — Catálogo de Natal' : 'Maximos Confeitaria — catálogo de doces artesanais')),
     __CANONICAL__: siteUrl ? `<link rel="canonical" href="${escape(siteUrl + path)}"><meta property="og:url" content="${escape(siteUrl + path)}">` : '',
     __BODY_CLASS__: isChristmas ? 'christmas-page' : 'traditional-page',
     __SEASON_EFFECT__: isChristmas ? '<div class="snowfall" aria-hidden="true"><div class="snow-layer snow-far"></div><div class="snow-layer snow-middle"></div><div class="snow-layer snow-near"></div></div>' : '',

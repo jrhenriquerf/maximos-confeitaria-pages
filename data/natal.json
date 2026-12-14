@@ -84,7 +84,8 @@
       "name": "Torta de Limão (borda de Bis)",
       "category": "Tortas",
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
-      "image": null,
+      "image": "natal-torta-limao-bis-ilustrativa.webp",
+      "illustrative": true,
       "priceCents": null,
       "availability": "consultar",
       "active": true,
@@ -124,10 +125,17 @@
     },
     {
       "id": "natal-cookie",
-      "name": "Torta Cookie / Cookie",
+      "name": "Torta Cookie ou Cookies Individuais",
       "category": "Cookies",
-      "description": "Apresentação a confirmar. Consulte as opções de encomenda.",
-      "image": null,
+      "description": "Fazemos torta cookie para compartilhar ou cookies individuais. Informe o formato desejado ao encomendar pelo WhatsApp.",
+      "image": "natal-torta-cookie-ilustrativa.webp",
+      "illustrative": true,
+      "gallery": [
+        {
+          "image": "natal-cookies-individuais-ilustrativa.webp",
+          "alt": "Cookies individuais de chocolate"
+        }
+      ],
       "priceCents": null,
       "availability": "consultar",
       "active": true,
