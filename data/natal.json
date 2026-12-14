@@ -22,7 +22,13 @@
       "name": "Torta de Ganache",
       "category": "Tortas",
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
-      "image": null,
+      "image": "natal-torta-ganache.webp",
+      "gallery": [
+        {
+          "image": "natal-torta-ganache-fatia.webp",
+          "alt": "Fatia da Torta de Ganache mostrando o recheio cremoso e a base escura"
+        }
+      ],
       "priceCents": null,
       "availability": "consultar",
       "active": true,
