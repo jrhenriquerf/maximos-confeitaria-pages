@@ -89,7 +89,13 @@
       "name": "Torta de Ferreiro",
       "category": "Tortas",
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
-      "image": null,
+      "image": "natal-torta-ferreiro.webp",
+      "gallery": [
+        {
+          "image": "natal-torta-ferreiro-detalhe.webp",
+          "alt": "Close da cobertura da Torta de Ferreiro, com rosetas de chocolate e bombons cortados"
+        }
+      ],
       "priceCents": null,
       "availability": "consultar",
       "active": true,
