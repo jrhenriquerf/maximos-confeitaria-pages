@@ -92,6 +92,10 @@
       "image": "natal-torta-ferreiro.webp",
       "gallery": [
         {
+          "image": "natal-torta-ferreiro-fatia.webp",
+          "alt": "Fatia da Torta de Ferreiro mostrando o recheio de chocolate e o bombom no topo"
+        },
+        {
           "image": "natal-torta-ferreiro-detalhe.webp",
           "alt": "Close da cobertura da Torta de Ferreiro, com rosetas de chocolate e bombons cortados"
         }
