@@ -153,11 +153,11 @@
       "name": "Torta de Morango",
       "category": "Tortas",
       "description": "Torta com morangos, creme e cobertura com raspas de chocolate.",
-      "image": "torta-morango.webp",
+      "image": "torta-morango-capa-fatia.webp",
       "gallery": [
         {
-          "image": "natal-torta-morango-fatia.webp",
-          "alt": "Fatia da torta de morango com camadas de creme e chocolate"
+          "image": "natal-torta-morango.webp",
+          "alt": "Torta de Morango inteira, com morangos na borda e raspas de chocolate"
         }
       ],
       "priceCents": null,
