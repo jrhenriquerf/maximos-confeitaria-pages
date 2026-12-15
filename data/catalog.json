@@ -130,6 +130,40 @@
       "availability": "consultar",
       "active": true,
       "variants": []
+    },
+    {
+      "id": "torta-manteiga-escocesa",
+      "name": "Torta de Manteiga Escocesa",
+      "category": "Tortas",
+      "description": "Torta com recheio de manteiga escocesa e cobertura de chocolate.",
+      "image": "torta-manteiga-escocesa.webp",
+      "gallery": [
+        {
+          "image": "natal-torta-manteiga-escocesa.webp",
+          "alt": "Torta de Manteiga Escocesa inteira com cobertura de chocolate"
+        }
+      ],
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "torta-morango",
+      "name": "Torta de Morango",
+      "category": "Tortas",
+      "description": "Torta com morangos, creme e cobertura com raspas de chocolate.",
+      "image": "torta-morango.webp",
+      "gallery": [
+        {
+          "image": "natal-torta-morango-fatia.webp",
+          "alt": "Fatia da torta de morango com camadas de creme e chocolate"
+        }
+      ],
+      "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
     }
   ]
 }

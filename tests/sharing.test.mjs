@@ -30,7 +30,14 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.equal(payload(html).collection, 'tradicional');
   assert.deepEqual(payload(natal).products, payload(html).products);
   assert.equal((natal.match(/<article class="product-card">/g) || []).length, 9);
-  assert.equal((html.match(/<article class="product-card">/g) || []).length, 10);
+  assert.equal((html.match(/<article class="product-card">/g) || []).length, 12);
+  for (const id of ['torta-manteiga-escocesa', 'torta-morango']) {
+    assert.ok(html.includes(`href="/produtos/${id}/"`));
+    assert.ok(!natal.includes(`href="/produtos/${id}/"`));
+    const detail = await readFile(new URL(`../dist/produtos/${id}/index.html`, import.meta.url), 'utf8');
+    assert.equal(payload(detail).collection, 'tradicional');
+    assert.ok(detail.includes(`/images/${id}.webp"`));
+  }
   const natalCards = natal.split('<div class="products" id="products">')[1].split('<noscript>')[0];
   assert.ok(!natalCards.includes('brownie-supreme'));
   assert.ok(natal.includes('href="/catalogo/"'));
