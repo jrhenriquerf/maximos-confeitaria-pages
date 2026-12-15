@@ -33,7 +33,7 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.equal((html.match(/<article class="product-card">/g) || []).length, 12);
   for (const [id, cover] of [
     ['torta-manteiga-escocesa', 'torta-manteiga-escocesa.webp'],
-    ['torta-morango', 'torta-morango-capa-fatia.webp']
+    ['torta-morango', 'torta-morango-capa-fatia-v2.webp']
   ]) {
     assert.ok(html.includes(`href="/produtos/${id}/"`));
     assert.ok(!natal.includes(`href="/produtos/${id}/"`));
