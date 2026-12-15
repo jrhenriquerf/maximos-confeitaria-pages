@@ -20,6 +20,58 @@ if (snowToggle) {
   idle(); document.addEventListener('visibilitychange', idle);
 }
 let cart = [], category = 'Todos', query = '', note = '', toastTimer;
+const productGrid = $('#products');
+const hoverPreview = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
+let stopPreview = () => {};
+
+productGrid.addEventListener('pointerover', event => {
+  if (event.pointerType !== 'mouse' || !hoverPreview.matches) return;
+  const card = event.target.closest('.product-card');
+  if (!card || card.contains(event.relatedTarget)) return;
+  const link = card.querySelector('.product-photo');
+  const product = products.find(item => item.id === link.dataset.product);
+  if (!product?.image || !product.gallery?.length) return;
+
+  stopPreview();
+  const photo = link.querySelector('img');
+  const photos = [{ image: product.image, alt: product.name }, ...product.gallery];
+  let index = 0;
+  let timer;
+  let active = true;
+  const delay = 1400;
+  const advance = async () => {
+    index = (index + 1) % photos.length;
+    const next = photos[index];
+    const image = new Image();
+    image.src = '/images/' + next.image;
+    try {
+      await image.decode();
+      if (!active) return;
+      photo.src = image.src;
+      photo.alt = next.alt;
+    } catch {
+      // Keep the current photo visible if the next image fails to load.
+    }
+    if (active) timer = setTimeout(advance, delay);
+  };
+  timer = setTimeout(advance, 300);
+  stopPreview = () => {
+    active = false;
+    clearTimeout(timer);
+    photo.src = '/images/' + product.image;
+    photo.alt = product.name;
+    stopPreview = () => {};
+  };
+});
+productGrid.addEventListener('pointerout', event => {
+  const card = event.target.closest('.product-card');
+  if (card && !card.contains(event.relatedTarget)) stopPreview();
+});
+productGrid.addEventListener('pointercancel', () => stopPreview());
+hoverPreview.addEventListener('change', () => stopPreview());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopPreview();
+});
 try { cart = restoreCart(JSON.parse(localStorage.getItem('maximos-sacola-v1')), products); } catch { /* Storage indisponível: sacola permanece em memória. */ }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3500); }
 function persist() {
@@ -37,6 +89,7 @@ function add(id, variantId = '', quantity = 1) {
 }
 function normalize(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function renderProducts() {
+  stopPreview();
   const visible = products.filter(p => p.collection === collection && (category === 'Todos' || p.category === category) && normalize(`${p.name} ${p.description} ${p.variants.map(v => v.name).join(' ')}`).includes(normalize(query)));
   $('#products').innerHTML = visible.length ? visible.map(p => productCard(p, settings.showPrices)).join('') : '<div class="empty"><h3>Nenhum doce encontrado.</h3><p>Experimente outro nome ou outra categoria.</p><button class="button secondary" id="reset-search">Ver todos os doces</button></div>';
   $('#result-count').textContent = `${visible.length} ${visible.length === 1 ? 'doce para descobrir' : 'doces para descobrir'}`;
@@ -78,6 +131,7 @@ function renderDetailImages(container, product, cover) {
   showPhoto(0);
 }
 function showProduct(id, changeUrl = true) {
+  stopPreview();
   const p = products.find(p => p.id === id);
   if (!p) return;
   let variantId = p.variants[0]?.id || '';
