@@ -14,10 +14,12 @@ document.querySelectorAll('canvas[data-marca]').forEach((canvas) => {
     });
   });
 });
-const quadros = [...document.querySelectorAll('.quadro')];
+const todosQuadros = [...document.querySelectorAll('.quadro')];
 const barra = document.querySelector('.progresso');
 const pausa = document.querySelector('#pausa');
 const telaCheia = document.querySelector('#tela-cheia');
+const seletorMarca = document.querySelector('#marca');
+let quadros = todosQuadros;
 let indice = 0;
 let progresso = 0;
 let tocando = true;
@@ -49,6 +51,19 @@ function alternarPausa() {
   pausa.textContent = tocando ? 'Pausar' : 'Retomar';
 }
 
+function filtrarMarca() {
+  const atual = quadros[indice];
+  const marca = seletorMarca?.value ?? 'ambas';
+  quadros = marca === 'ambas' ? todosQuadros : todosQuadros.filter((quadro) => quadro.classList.contains(marca));
+  const novoIndice = quadros.indexOf(atual);
+  if (novoIndice !== -1) {
+    indice = novoIndice;
+    return;
+  }
+  atual.hidden = true;
+  mostrar(0);
+}
+
 async function alternarTela() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -68,6 +83,7 @@ document.querySelector('#voltar').addEventListener('click', () => mostrar(indice
 document.querySelector('#avancar').addEventListener('click', () => mostrar(indice + 1));
 pausa.addEventListener('click', alternarPausa);
 telaCheia.addEventListener('click', alternarTela);
+seletorMarca?.addEventListener('change', filtrarMarca);
 document.addEventListener('fullscreenchange', () => {
   telaCheia.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
   if (document.activeElement === telaCheia) telaCheia.blur();
@@ -75,7 +91,7 @@ document.addEventListener('fullscreenchange', () => {
 document.addEventListener('pointermove', exibirControles);
 document.addEventListener('pointerdown', exibirControles);
 document.addEventListener('keydown', (evento) => {
-  if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.repeat) return;
+  if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.repeat || evento.target.closest('select')) return;
   if (evento.key === 'ArrowRight') mostrar(indice + 1);
   else if (evento.key === 'ArrowLeft') mostrar(indice - 1);
   else if (evento.key.toLowerCase() === 'f') alternarTela();
@@ -85,5 +101,6 @@ document.addEventListener('keydown', (evento) => {
 });
 
 mostrar(0);
+filtrarMarca();
 exibirControles();
 requestAnimationFrame(atualizar);
