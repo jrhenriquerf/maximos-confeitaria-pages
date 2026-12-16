@@ -77,7 +77,7 @@ function page(product, collection = homeCatalog) {
     __SEASON_EFFECT__: isChristmas ? '<div class="snowfall" aria-hidden="true"><div class="snow-layer snow-far"></div><div class="snow-layer snow-middle"></div><div class="snow-layer snow-near"></div></div>' : '',
     __TOP_NOTE__: isChristmas ? 'Natal Maximos · Sobremesas para compartilhar' : 'Confeitaria artesanal · Feito com cuidado, para você.',
     __COLLECTION_SWITCH__: switcher,
-    __NAV__: `<a href="${catalogPath('natal', homeCatalog)}">Natal</a><a href="${catalogPath('tradicional', homeCatalog)}">Catálogo tradicional</a><a href="#como-pedir">Como pedir</a>`,
+    __NAV__: `<a href="${catalogPath('natal', homeCatalog)}">Natal</a><a href="${catalogPath('tradicional', homeCatalog)}">Catálogo tradicional</a><a href="#depoimentos">Depoimentos</a><a href="#como-pedir">Como pedir</a>`,
     __EYEBROW__: isChristmas ? 'PARA A SUA CELEBRAÇÃO' : 'ESCOLHA A SUA DOÇURA',
     __HEADING__: isChristmas ? 'Catálogo de Natal' : 'Nosso catálogo',
     __INTRO__: isChristmas ? 'Sobremesas grandes para compartilhar.<br>Escolha seus favoritos e consulte os detalhes pelo WhatsApp.' : 'De colher, em camadas, para saborear.<br>Encontre o doce que combina com você.',
