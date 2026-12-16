@@ -1,0 +1,35 @@
+:root { color-scheme: dark; --creme: #fff4e2; --dourado: #edc483; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #120e0d; color: var(--creme); font-family: system-ui, sans-serif; }
+main { display: grid; place-items: center; min-height: 100svh; }
+.tela { width: min(100vw, calc(100svh * 16 / 9)); aspect-ratio: 16 / 9; position: relative; overflow: hidden; container-type: inline-size; background: #511d26; }
+.quadro { --fundo: #511d26; position: absolute; inset: 0; display: grid; grid-template-columns: 43% 57%; background: var(--fundo); }
+.quadro.signature { --fundo: #172e28; }
+[hidden] { display: none !important; }
+.texto { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 1.75cqw; padding: 3.25cqw 3.7cqw; }
+.marca { width: 21cqw; height: 8.4cqw; margin: 0; padding: .48cqw 1.1cqw; border-radius: .65cqw; background: var(--creme); }
+.marca img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.signature .marca { width: 16cqw; }
+.mensagem { align-self: center; }
+.categoria { color: var(--dourado); margin: 0 0 1.38cqw; font-size: 1.45cqw; font-weight: 730; letter-spacing: .13em; text-transform: uppercase; }
+h1, h2 { margin: 0; font: 500 5cqw/.99 Georgia, serif; letter-spacing: -.043em; text-wrap: balance; }
+.legenda { margin: 1.45cqw 0 0; font-size: 2cqw; line-height: 1.22; text-wrap: pretty; }
+.contato { display: flex; align-items: center; gap: 1.5cqw; color: var(--creme); font-size: 1.92cqw; font-weight: 700; line-height: 1.18; text-decoration: none; }
+.contato canvas { width: 13cqw; height: 13cqw; display: block; flex: 0 0 auto; background: #fff; border-radius: .65cqw; image-rendering: pixelated; }
+.contato small { display: block; margin-top: .55cqw; color: var(--dourado); font-size: 1.38cqw; font-weight: 550; }
+figure { margin: 0; min-width: 0; min-height: 0; position: relative; overflow: hidden; background: #d7cabb; }
+.foto { min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.detalhe { position: absolute; right: 2.6cqw; bottom: 2.6cqw; width: 16.5cqw; height: 16.5cqw; object-fit: cover; border: .38cqw solid var(--creme); border-radius: .75cqw; box-shadow: 0 0 2cqw #170d0c61; }
+.signature figure { background: #e3d9cc; }
+.signature .foto { width: 73%; object-fit: contain; object-position: left center; }
+.detalhes-bolsa { position: absolute; top: 50%; right: 2.6cqw; transform: translateY(-50%); display: grid; gap: 1.2cqw; width: 15.35cqw; }
+.detalhes-bolsa .detalhe { position: static; width: 100%; height: auto; aspect-ratio: 1; object-position: center 54%; }
+.depoimento { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 4.4cqw 5.2cqw; background: #faedd7; color: #511d26; }
+.aspas { height: 6.4cqw; color: #a85845; font: 500 12cqw/.84 Georgia, serif; }
+blockquote { margin: 0; font: italic 500 4.55cqw/1.12 Georgia, serif; letter-spacing: -.035em; text-wrap: pretty; }
+.progresso { position: absolute; bottom: 0; left: 0; width: 100%; height: .27cqw; background: var(--dourado); transform-origin: left; pointer-events: none; }
+.controles { display: flex; position: fixed; z-index: 2; bottom: .65rem; left: 50%; transform: translateX(-50%); gap: .35rem; padding: .35rem; border-radius: .58rem; background: #211610ed; color: #fff9eb; opacity: 0; transition: opacity .25s; }
+.ativo .controles, .controles:focus-within, .controles:hover { opacity: 1; }
+button { appearance: none; border: 0; border-radius: .33rem; background: #51362b; color: inherit; padding: .45em .65em; font: 600 .85rem system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--dourado); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
