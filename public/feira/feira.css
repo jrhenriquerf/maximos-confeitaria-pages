@@ -29,6 +29,8 @@ figure { margin: 0; min-width: 0; min-height: 0; position: relative; overflow: h
 .depoimento-origem { margin: 0 0 .55cqw; color: #7d3128; font-size: 1.47cqw; line-height: 1.18; font-weight: 750; }
 .depoimento blockquote { margin: 0; font: italic 500 3.05cqw/1.13 Georgia, serif; letter-spacing: -.025em; text-wrap: pretty; }
 .signature .depoimento { color: var(--fundo); }
+.instagram-qr { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25cqw; color: #511d26; background: #faedd7; font-size: 1.95cqw; font-weight: 700; text-decoration: none; }
+.instagram-qr canvas { display: block; width: 28cqw; height: 28cqw; background: #fff; border-radius: .75cqw; image-rendering: pixelated; }
 .progresso { position: absolute; bottom: 0; left: 0; width: 100%; height: .27cqw; background: var(--dourado); transform-origin: left; pointer-events: none; }
 .controles { display: flex; flex-wrap: wrap; justify-content: center; position: fixed; z-index: 2; bottom: .65rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 1.3rem); gap: .35rem; padding: .35rem; border-radius: .58rem; background: #211610ed; color: #fff9eb; opacity: 0; transition: opacity .25s; }
 .ativo .controles, .controles:focus-within, .controles:hover { opacity: 1; }
