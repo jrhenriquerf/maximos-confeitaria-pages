@@ -102,33 +102,54 @@ function renderDetailImages(container, product, cover) {
   if (first && product.illustrative) {
     container.insertAdjacentHTML('beforeend', `<p class="detail-illustrative-label">${illustrativeImageLabel}</p>`);
   }
-  if (photos.length < 2) return;
+  const slideCount = photos.length + Number(Boolean(product.video));
+  if (slideCount < 2) return;
 
-  container.insertAdjacentHTML('beforeend', `<div class="gallery-controls" role="group" aria-label="Fotos do produto">
+  if (product.video) {
+    container.insertAdjacentHTML('beforeend', `<video class="detail-photo detail-video" controls playsinline preload="metadata" aria-label="${escape(product.video.label)}" hidden></video>`);
+  }
+
+  container.insertAdjacentHTML('beforeend', `<div class="gallery-controls" role="group" aria-label="${product.video ? 'Galeria do produto' : 'Fotos do produto'}">
     <button type="button" aria-label="Foto anterior">‹</button>
     <span role="status" aria-atomic="true"></span>
     <button type="button" aria-label="Próxima foto">›</button>
   </div>`);
   const photo = container.querySelector('.detail-photo');
+  const video = container.querySelector('video');
   const controls = container.querySelector('.gallery-controls');
   const status = controls.querySelector('[role="status"]');
   const [previous, next] = controls.querySelectorAll('button');
   let current = 0;
-  function showPhoto(index) {
-    current = (index + photos.length) % photos.length;
-    photo.src = '/images/' + photos[current].image;
-    photo.alt = photos[current].alt;
-    status.textContent = `${current + 1} de ${photos.length}`;
-    status.setAttribute('aria-label', `Foto ${status.textContent}. ${photo.alt}`);
+  function showSlide(index) {
+    current = (index + slideCount) % slideCount;
+    const slide = photos[current];
+    if (video) {
+      video.hidden = Boolean(slide);
+      photo.hidden = !slide;
+    }
+    if (slide) {
+      video?.pause();
+      photo.src = '/images/' + slide.image;
+      photo.alt = slide.alt;
+    } else if (!video.hasAttribute('src')) {
+      video.src = '/videos/' + product.video.file;
+    }
+    const position = `${current + 1} de ${slideCount}`;
+    status.textContent = product.video ? `${position} · ${slide ? 'Foto + vídeo' : 'Vídeo'}` : position;
+    status.setAttribute('aria-label', `${slide ? 'Foto' : 'Vídeo'} ${position}. ${slide?.alt ?? product.video.label}`);
+    if (product.video) {
+      previous.setAttribute('aria-label', slide ? 'Ver vídeo' : 'Voltar à foto');
+      next.setAttribute('aria-label', slide ? 'Ver vídeo' : 'Voltar à foto');
+    }
   }
-  previous.onclick = () => showPhoto(current - 1);
-  next.onclick = () => showPhoto(current + 1);
+  previous.onclick = () => showSlide(current - 1);
+  next.onclick = () => showSlide(current + 1);
   controls.onkeydown = event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    showPhoto(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    showSlide(current + (event.key === 'ArrowLeft' ? -1 : 1));
   };
-  showPhoto(0);
+  showSlide(0);
 }
 function showProduct(id, changeUrl = true) {
   stopPreview();
@@ -156,7 +177,10 @@ function showProduct(id, changeUrl = true) {
     catch (error) { if (error.name !== 'AbortError') toast(`Copie o endereço do produto na barra do navegador.`); }
   };
 }
-productDialog.addEventListener('close', () => { history.replaceState(null, '', `${catalogPath(collection, settings.homeCatalog)}#catalogo`); });
+productDialog.addEventListener('close', () => {
+  productDialog.querySelector('video')?.pause();
+  history.replaceState(null, '', `${catalogPath(collection, settings.homeCatalog)}#catalogo`);
+});
 function renderCart() {
   cart = restoreCart(cart, products);
   const { rows, total, pending } = orderSummary(cart, products);

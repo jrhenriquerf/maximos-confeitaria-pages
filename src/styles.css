@@ -156,6 +156,11 @@
   object-fit: contain;
 }
 
+.detail-video {
+  aspect-ratio: 9 / 16;
+  background: #241914;
+}
+
 .gallery-controls {
   display: flex;
   justify-content: center;

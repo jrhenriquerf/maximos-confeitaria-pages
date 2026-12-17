@@ -191,8 +191,12 @@
       "id": "natal-cookie-nutella",
       "name": "Cookie de Nutella",
       "category": "Lembrancinhas",
-      "description": "Cookie individual recheado com Nutella. A foto mostra a apresentação da embalagem de Natal.",
+      "description": "Cookie individual recheado com Nutella. Veja a abertura da embalagem de Natal no carrossel.",
       "image": "natal-cookie-embalagem.webp",
+      "video": {
+        "file": "natal-cookie-abertura.mp4",
+        "label": "Abertura da embalagem de Natal do cookie"
+      },
       "priceCents": 1890,
       "availability": "consultar",
       "active": true,
@@ -202,8 +206,12 @@
       "id": "natal-cookie-kinder",
       "name": "Cookie de Kinder",
       "category": "Lembrancinhas",
-      "description": "Cookie individual recheado com Kinder. A foto mostra a apresentação da embalagem de Natal.",
+      "description": "Cookie individual recheado com Kinder. Veja a abertura da embalagem de Natal no carrossel.",
       "image": "natal-cookie-embalagem.webp",
+      "video": {
+        "file": "natal-cookie-abertura.mp4",
+        "label": "Abertura da embalagem de Natal do cookie"
+      },
       "priceCents": 1890,
       "availability": "consultar",
       "active": true,
