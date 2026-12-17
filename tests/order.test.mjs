@@ -38,7 +38,7 @@ test('modo sem preços omite valores e totais mesmo se houver preços cadastrado
   assert.doesNotMatch(msg, /R\$|Total|Subtotal|por unidade|valor a consultar/);
   assert.match(msg, /Entrega a combinar/);
   const card = productCard({ ...products[0], category: 'Brownies', description: 'Brownie artesanal.', image: null }, false);
-  assert.doesNotMatch(card, /R\$|Valor a consultar/);
+  assert.doesNotMatch(card, /R\$|Preço a consultar/);
   assert.match(card, /Adicionar à sacola/);
 });
 test('WhatsApp ausente ou malformado não produz link; mensagem é codificada', () => {

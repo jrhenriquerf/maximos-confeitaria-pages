@@ -1,5 +1,5 @@
 export function catalogPath(collection, homeCatalog = 'natal') { return collection === homeCatalog ? '/' : collection === 'natal' ? '/natal/' : '/catalogo/'; }
-export const money = cents => cents == null ? 'Valor a consultar' : (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+export const money = cents => cents == null ? 'Preço a consultar' : (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const availability = { consultar: 'Disponibilidade a consultar', encomenda: 'Sob encomenda', pronta: 'Pronta entrega', indisponivel: 'Indisponível' };
 export function selection(product, variantId = '') {
