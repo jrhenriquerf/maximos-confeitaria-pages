@@ -127,17 +127,11 @@
     },
     {
       "id": "natal-cookie",
-      "name": "Torta Cookie ou Cookies Individuais",
+      "name": "Torta Cookie",
       "category": "Cookies",
-      "description": "Fazemos torta cookie para compartilhar ou cookies individuais. Informe o formato desejado ao encomendar pelo WhatsApp.",
+      "description": "Torta cookie para compartilhar. Os cookies individuais estão na seção Lembrancinhas.",
       "image": "natal-torta-cookie-ilustrativa.webp",
       "illustrative": true,
-      "gallery": [
-        {
-          "image": "natal-cookies-individuais-ilustrativa.webp",
-          "alt": "Cookies individuais de chocolate"
-        }
-      ],
       "priceCents": null,
       "availability": "consultar",
       "active": true,

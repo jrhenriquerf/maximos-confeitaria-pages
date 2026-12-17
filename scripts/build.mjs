@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile, cp, access, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { escape, productCard, catalogPath } from '../src/core.mjs';
+import { escape, catalogProducts, catalogPath } from '../src/core.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
 if (dirname(dist) !== root || !dist.endsWith('dist')) throw new Error('Diretório de saída fora do módulo.');
@@ -86,9 +86,9 @@ function page(product, collection = homeCatalog) {
     __NAV__: `<a href="${catalogPath('natal', homeCatalog)}">Natal</a><a href="${catalogPath('tradicional', homeCatalog)}">Catálogo tradicional</a><a href="#depoimentos">Depoimentos</a><a href="#como-pedir">Como pedir</a>`,
     __EYEBROW__: isChristmas ? 'PARA A SUA CELEBRAÇÃO' : 'ESCOLHA A SUA DOÇURA',
     __HEADING__: isChristmas ? 'Catálogo de Natal' : 'Nosso catálogo',
-    __INTRO__: isChristmas ? 'Sobremesas grandes para compartilhar.<br>Escolha seus favoritos e consulte os detalhes pelo WhatsApp.' : 'De colher, em camadas, para saborear.<br>Encontre o doce que combina com você.',
+    __INTRO__: isChristmas ? 'Sobremesas para compartilhar e lembrancinhas para presentear.<br>Escolha seus favoritos e consulte os detalhes pelo WhatsApp.' : 'De colher, em camadas, para saborear.<br>Encontre o doce que combina com você.',
     __CATALOG_NOTICE__: isChristmas ? '<div class="christmas-notice"><strong>Encomendas de Natal</strong><p>Tamanhos, valores, prazos e entrega ou retirada serão confirmados no atendimento.</p></div>' : '',
-    __FILTERS__: filters, __PRODUCTS__: visible.map(p => productCard(p, showPrices)).join(''),
+    __FILTERS__: filters, __PRODUCTS__: catalogProducts(visible, showPrices, collection),
     __DATA__: JSON.stringify({ settings, products, collection }).replace(/</g, '\\u003c')
   };
   return template.replace(/__[A-Z_]+__/g, key => replacements[key] ?? key);

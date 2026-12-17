@@ -216,44 +216,68 @@
   margin-bottom: 24px;
 }
 
-.testimonials-tip {
-  display: none;
+.catalog-group > h2 {
+  color: var(--christmas-red-dark);
+  font-size: clamp(25px, 4vw, 38px);
+  margin-bottom: 20px;
+}
+
+.catalog-group + .catalog-group {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+#pickup-date {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--chocolate);
+  font: inherit;
+  font-size: 16px;
+}
+
+#pickup-hint {
+  margin-top: 6px;
+  font-size: 12px;
 }
 
 .testimonials-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
   gap: 16px;
   list-style: none;
   margin: 0;
   padding: 4px;
 }
 
-.testimonials-gallery a,
-.testimonials-gallery img {
-  display: block;
+.testimonials-gallery li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 
+.testimonials-gallery blockquote {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
 .testimonials-gallery a {
-  position: relative;
-  cursor: zoom-in;
-}
-
-.testimonials-gallery .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.testimonials-gallery img {
-  width: 100%;
-  height: auto;
-  box-shadow: 0 4px 16px #39261f20;
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 13px;
+  color: var(--terracotta);
+  text-decoration: underline;
 }
 
 @media (max-width: 700px) {
@@ -261,8 +285,7 @@
     overflow-x: clip;
   }
 
-  .filters,
-  .testimonials-gallery {
+  .filters {
     min-width: 0;
     overscroll-behavior-inline: contain;
   }
@@ -287,29 +310,8 @@
     grid-template-columns: 60px minmax(0, 1fr) auto;
   }
 
-  .testimonials h2 {
-    margin-bottom: 8px;
-  }
-
-  .testimonials-tip {
-    display: block;
-    margin-bottom: 16px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-
   .testimonials-gallery {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 92%;
-    overflow-x: auto;
-    padding-bottom: 16px;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 4px;
-  }
-
-  .testimonials-gallery li {
-    scroll-snap-align: start;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

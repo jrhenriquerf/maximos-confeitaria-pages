@@ -55,7 +55,7 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
     assert.equal(payload(detail).collection, 'tradicional');
     assert.ok(detail.includes(`/images/${cover}"`));
   }
-  const natalCards = natal.split('<div class="products" id="products">')[1].split('<noscript>')[0];
+  const natalCards = natal.split('<div id="products">')[1].split('<noscript>')[0];
   assert.ok(!natalCards.includes('brownie-supreme'));
   assert.ok(natal.includes('href="/catalogo/"'));
   assert.ok(html.includes('href="/catalogo/" aria-current="page"'));

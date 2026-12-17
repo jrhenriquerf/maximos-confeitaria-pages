@@ -1,4 +1,4 @@
-import { escape, money, availability, selection, restoreCart, orderSummary, orderMessage, whatsappUrl, productCard, catalogPath, illustrativeImageLabel } from './core.mjs';
+import { escape, money, availability, selection, restoreCart, orderSummary, orderMessage, whatsappUrl, catalogProducts, catalogPath, illustrativeImageLabel, earliestPickupDate } from './core.mjs';
 const { products, settings, collection } = JSON.parse(document.querySelector('#catalog-data').textContent);
 const $ = s => document.querySelector(s);
 const productDialog = $('#product-dialog'), cartDialog = $('#cart-dialog');
@@ -19,7 +19,7 @@ if (snowToggle) {
   const idle = () => document.body.classList.toggle('snow-idle', document.hidden);
   idle(); document.addEventListener('visibilitychange', idle);
 }
-let cart = [], category = 'Todos', query = '', note = '', toastTimer;
+let cart = [], category = 'Todos', query = '', note = '', pickupDate = '', toastTimer;
 const productGrid = $('#products');
 const hoverPreview = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
 let stopPreview = () => {};
@@ -28,18 +28,24 @@ productGrid.addEventListener('pointerover', event => {
   if (event.pointerType !== 'mouse' || !hoverPreview.matches) return;
   const card = event.target.closest('.product-card');
   if (!card || card.contains(event.relatedTarget)) return;
+  stopPreview();
+  stopPreview = rotateCard(card, 300, 1400);
+});
+
+function rotateCard(card, initialDelay, delay) {
   const link = card.querySelector('.product-photo');
   const product = products.find(item => item.id === link.dataset.product);
-  if (!product?.image || !product.gallery?.length) return;
-
-  stopPreview();
+  if (!product?.image || !product.gallery?.length) return () => {};
   const photo = link.querySelector('img');
   const photos = [{ image: product.image, alt: product.name }, ...product.gallery];
   let index = 0;
   let timer;
   let active = true;
-  const delay = 1400;
   const advance = async () => {
+    if (document.hidden || productDialog.open || cartDialog.open) {
+      timer = setTimeout(advance, delay);
+      return;
+    }
     index = (index + 1) % photos.length;
     const next = photos[index];
     const image = new Image();
@@ -47,23 +53,51 @@ productGrid.addEventListener('pointerover', event => {
     try {
       await image.decode();
       if (!active) return;
-      photo.src = image.src;
-      photo.alt = next.alt;
+      if (!productDialog.open && !cartDialog.open) {
+        photo.src = image.src;
+        photo.alt = next.alt;
+      }
     } catch {
       // Keep the current photo visible if the next image fails to load.
     }
     if (active) timer = setTimeout(advance, delay);
   };
-  timer = setTimeout(advance, 300);
-  stopPreview = () => {
+  timer = setTimeout(advance, initialDelay);
+  return () => {
     active = false;
     clearTimeout(timer);
     photo.src = '/images/' + product.image;
     photo.alt = product.name;
-    stopPreview = () => {};
   };
-});
+}
+
+const touchPreview = matchMedia('(hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)');
+const rotatingCards = new Map();
+const photoObserver = new IntersectionObserver(entries => {
+  for (const { target, intersectionRatio } of entries) {
+    if (!productGrid.contains(target)) continue;
+    if (intersectionRatio >= 0.25 && touchPreview.matches) {
+      if (!rotatingCards.has(target)) rotatingCards.set(target, rotateCard(target, 3500, 3500));
+    } else {
+      rotatingCards.get(target)?.();
+      rotatingCards.delete(target);
+    }
+  }
+}, { threshold: 0.25 });
+
+function watchProductPhotos() {
+  photoObserver.disconnect();
+  rotatingCards.forEach(stop => stop());
+  rotatingCards.clear();
+  if (document.hidden || !touchPreview.matches) return;
+  for (const card of productGrid.querySelectorAll('.product-card')) {
+    const id = card.querySelector('.product-photo').dataset.product;
+    if (products.some(product => product.id === id && product.gallery?.length)) photoObserver.observe(card);
+  }
+}
+touchPreview.addEventListener('change', watchProductPhotos);
 productGrid.addEventListener('pointerout', event => {
+  if (event.pointerType !== 'mouse') return;
   const card = event.target.closest('.product-card');
   if (card && !card.contains(event.relatedTarget)) stopPreview();
 });
@@ -71,6 +105,7 @@ productGrid.addEventListener('pointercancel', () => stopPreview());
 hoverPreview.addEventListener('change', () => stopPreview());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopPreview();
+  watchProductPhotos();
 });
 try { cart = restoreCart(JSON.parse(localStorage.getItem('maximos-sacola-v1')), products); } catch { /* Storage indisponível: sacola permanece em memória. */ }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3500); }
@@ -91,7 +126,8 @@ function normalize(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 function renderProducts() {
   stopPreview();
   const visible = products.filter(p => p.collection === collection && (category === 'Todos' || p.category === category) && normalize(`${p.name} ${p.description} ${p.variants.map(v => v.name).join(' ')}`).includes(normalize(query)));
-  $('#products').innerHTML = visible.length ? visible.map(p => productCard(p, settings.showPrices)).join('') : '<div class="empty"><h3>Nenhum doce encontrado.</h3><p>Experimente outro nome ou outra categoria.</p><button class="button secondary" id="reset-search">Ver todos os doces</button></div>';
+  productGrid.innerHTML = visible.length ? catalogProducts(visible, settings.showPrices, collection) : '<div class="empty"><h3>Nenhum doce encontrado.</h3><p>Experimente outro nome ou outra categoria.</p><button class="button secondary" id="reset-search">Ver todos os doces</button></div>';
+  watchProductPhotos();
   $('#result-count').textContent = `${visible.length} ${visible.length === 1 ? 'doce para descobrir' : 'doces para descobrir'}`;
   document.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('active', b.dataset.filter === category); b.setAttribute('aria-pressed', String(b.dataset.filter === category)); });
 }
@@ -185,10 +221,18 @@ function renderCart() {
   cart = restoreCart(cart, products);
   const { rows, total, pending } = orderSummary(cart, products);
   const target = whatsappUrl(settings.whatsappNumber, orderMessage(cart, products, note, settings.showPrices));
-  $('#cart-content').innerHTML = rows.length ? `<div class="cart-items">${rows.map((r, i) => `<article class="cart-row">${r.image ? `<img src="/images/${escape(r.image)}" alt="" width="72" height="108">` : '<div class="cart-placeholder">M</div>'}<div><h3>${escape(r.product.name)}</h3>${r.variant ? `<p>${escape(r.variant.name)}</p>` : ''}${settings.showPrices ? `<p>${money(r.price)}${r.price != null ? ' / un.' : ''}</p>` : ''}<div class="quantity"><button data-quantity="${i}" data-delta="-1" aria-label="Diminuir quantidade de ${escape(r.product.name)}">−</button><output>${r.quantity}</output><button data-quantity="${i}" data-delta="1" aria-label="Aumentar quantidade de ${escape(r.product.name)}">+</button></div></div><div class="cart-row-end"><button class="remove" data-remove="${i}" aria-label="Remover ${escape(r.product.name)}">Remover</button>${settings.showPrices ? `<strong>${r.price == null ? 'A consultar' : money(r.price * r.quantity)}</strong>` : ''}</div></article>`).join('')}</div><label class="note-field">Algum detalhe para a sua encomenda?<textarea id="order-note" maxlength="500" rows="3" placeholder="Conte para a gente…">${escape(note)}</textarea></label><div class="totals">${settings.showPrices ? `${pending && total ? `<p><span>Subtotal com preço definido</span><strong>${money(total)}</strong></p>` : ''}<p><span>Total estimado</span><strong>${pending ? 'A confirmar' : money(total)}</strong></p><small>${pending ? 'Há itens com valor a consultar. O total será informado no atendimento.' : 'Entrega ou retirada a combinar. Não inclui eventual taxa de entrega.'}</small>` : '<p><strong>Vamos combinar pelo WhatsApp</strong></p><small>Consulte os valores e a disponibilidade dos seus favoritos no atendimento.</small>'}</div><button id="checkout" class="button primary checkout" ${target ? '' : 'disabled'}>Enviar pedido pelo WhatsApp <span>↗</span></button>${target ? '' : '<p class="pending-contact">Atendimento pelo WhatsApp em breve. Você já pode montar sua sacola.</p>'}<p class="fine-print">Sua solicitação será enviada para confirmação. A encomenda só é confirmada após o atendimento.</p>` : '<div class="empty"><span class="empty-mark">M</span><h3>Seu próximo favorito espera por você.</h3><p>Escolha um doce no catálogo para começar sua sacola.</p><button class="button primary" data-close>Explorar o catálogo ↗</button></div>';
+  $('#cart-content').innerHTML = rows.length ? `<div class="cart-items">${rows.map((r, i) => `<article class="cart-row">${r.image ? `<img src="/images/${escape(r.image)}" alt="" width="72" height="108">` : '<div class="cart-placeholder">M</div>'}<div><h3>${escape(r.product.name)}</h3>${r.variant ? `<p>${escape(r.variant.name)}</p>` : ''}${settings.showPrices ? `<p>${money(r.price)}${r.price != null ? ' / un.' : ''}</p>` : ''}<div class="quantity"><button data-quantity="${i}" data-delta="-1" aria-label="Diminuir quantidade de ${escape(r.product.name)}">−</button><output>${r.quantity}</output><button data-quantity="${i}" data-delta="1" aria-label="Aumentar quantidade de ${escape(r.product.name)}">+</button></div></div><div class="cart-row-end"><button class="remove" data-remove="${i}" aria-label="Remover ${escape(r.product.name)}">Remover</button>${settings.showPrices ? `<strong>${r.price == null ? 'A consultar' : money(r.price * r.quantity)}</strong>` : ''}</div></article>`).join('')}</div><label class="note-field">Data desejada para retirada (opcional)<input id="pickup-date" type="date" min="${earliestPickupDate()}" value="${escape(pickupDate)}" aria-describedby="pickup-hint"></label><p id="pickup-hint" class="fine-print">Escolha uma data com pelo menos 3 dias corridos de antecedência.</p><label class="note-field">Algum detalhe para a sua encomenda?<textarea id="order-note" maxlength="500" rows="3" placeholder="Conte para a gente…">${escape(note)}</textarea></label><div class="totals">${settings.showPrices ? `${pending && total ? `<p><span>Subtotal com preço definido</span><strong>${money(total)}</strong></p>` : ''}<p><span>Total estimado</span><strong>${pending ? 'A confirmar' : money(total)}</strong></p><small>${pending ? 'Há itens com valor a consultar. O total será informado no atendimento.' : 'Entrega ou retirada a combinar. Não inclui eventual taxa de entrega.'}</small>` : '<p><strong>Vamos combinar pelo WhatsApp</strong></p><small>Consulte os valores e a disponibilidade dos seus favoritos no atendimento.</small>'}</div><button id="checkout" class="button primary checkout" ${target ? '' : 'disabled'}>Enviar pedido pelo WhatsApp <span>↗</span></button>${target ? '' : '<p class="pending-contact">Atendimento pelo WhatsApp em breve. Você já pode montar sua sacola.</p>'}<p class="fine-print">Sua solicitação será enviada para confirmação. A encomenda só é confirmada após o atendimento.</p>` : '<div class="empty"><span class="empty-mark">M</span><h3>Seu próximo favorito espera por você.</h3><p>Escolha um doce no catálogo para começar sua sacola.</p><button class="button primary" data-close>Explorar o catálogo ↗</button></div>';
   $('#order-note')?.addEventListener('input', e => { note = e.target.value; });
+  const pickup = $('#pickup-date');
+  pickup?.addEventListener('input', () => {
+    pickup.setCustomValidity('');
+    pickupDate = pickup.value;
+  });
   $('#checkout')?.addEventListener('click', () => {
-    const url = whatsappUrl(settings.whatsappNumber, orderMessage(cart, products, note, settings.showPrices));
+    pickup.min = earliestPickupDate();
+    pickup.setCustomValidity(pickup.validity.rangeUnderflow ? 'A retirada precisa de pelo menos 3 dias corridos de antecedência.' : '');
+    if (!pickup.reportValidity()) return;
+    const url = whatsappUrl(settings.whatsappNumber, orderMessage(cart, products, note, settings.showPrices, pickup.value));
     if (url && cart.length) window.open(url, '_blank', 'noopener,noreferrer');
   });
 }
