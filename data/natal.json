@@ -81,13 +81,20 @@
       "variants": []
     },
     {
-      "id": "natal-limao-bis",
-      "name": "Torta de Limão (borda de Bis)",
+      "id": "natal-cheesecake-raffaello",
+      "name": "Cheesecake de Raffaello",
       "category": "Tortas",
-      "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
-      "image": "natal-torta-limao-bis-ilustrativa.webp",
+      "description": "Cheesecake cremosa decorada com coco ralado e bombons Raffaello.",
+      "image": "natal-cheesecake-raffaello-ilustrativa.webp",
       "illustrative": true,
-      "priceCents": null,
+      "gallery": [
+        {
+          "image": "natal-cheesecake-raffaello-fatia-ilustrativa.webp",
+          "alt": "Fatia da Cheesecake de Raffaello mostrando o recheio claro e a base fina",
+          "illustrative": true
+        }
+      ],
+      "priceCents": 25000,
       "availability": "consultar",
       "active": true,
       "variants": []

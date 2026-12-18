@@ -31,7 +31,7 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.deepEqual(payload(natal).products, payload(html).products);
   assert.equal((natal.match(/<article class="product-card">/g) || []).length, 14);
   assert.ok(natal.includes('12 a 15 pedaços'));
-  assert.ok(!payload(natal).products.some(product => ['natal-pave-morango', 'natal-cookie'].includes(product.id)));
+  assert.ok(!payload(natal).products.some(product => ['natal-pave-morango', 'natal-cookie', 'natal-limao-bis'].includes(product.id)));
   assert.equal(payload(natal).settings.showPrices, true);
   const christmasPrices = Object.fromEntries(payload(natal).products
     .filter(product => product.collection === 'natal' && product.priceCents !== null)
@@ -41,6 +41,7 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
     'natal-ganache': 20000,
     'natal-maracuja': 20000,
     'natal-uva': 25000,
+    'natal-cheesecake-raffaello': 25000,
     'natal-manteiga-escocesa': 15000,
     'tortinha-manteiga-escocesa': 1000,
     'natal-ferreiro': 25000,
@@ -51,9 +52,10 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
     'natal-cookie-nutella': 1890,
     'natal-cookie-kinder': 1890
   });
-  assert.equal((html.match(/<article class="product-card">/g) || []).length, 12);
+  assert.equal((html.match(/<article class="product-card">/g) || []).length, 13);
   for (const [id, cover] of [
-    ['cookie-recheado', 'cookie-recheado-foto.webp'],
+    ['cookie-recheado', 'cookie-recheado-capa.webp'],
+    ['torta-manteiga-escocesa', 'torta-manteiga-escocesa-capa-pica-pau.webp'],
     ['torta-morango', 'torta-morango-capa-fatia-v2.webp']
   ]) {
     assert.ok(html.includes(`href="/produtos/${id}/"`));
@@ -69,14 +71,16 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.equal(mini.illustrative, false);
   assert.ok(natal.includes('href="/produtos/tortinha-manteiga-escocesa/"'));
   assert.ok(!html.includes('href="/produtos/tortinha-manteiga-escocesa/"'));
-  assert.ok(!traditionalProducts.some(product => product.id === 'torta-manteiga-escocesa'));
+  const traditionalWhole = traditionalProducts.find(product => product.id === 'torta-manteiga-escocesa');
+  assert.equal(traditionalWhole.collection, 'tradicional');
+  assert.equal(traditionalWhole.gallery[0].image, 'natal-torta-manteiga-escocesa-pica-pau.webp');
   const miniDetail = await readFile(new URL('../dist/produtos/tortinha-manteiga-escocesa/index.html', import.meta.url), 'utf8');
   assert.equal(payload(miniDetail).collection, 'natal');
   const cookie = traditionalProducts.find(product => product.id === 'cookie-recheado');
   assert.equal(cookie.priceCents, 1500);
   assert.equal(cookie.illustrative, false);
-  assert.equal(cookie.gallery[0].image, 'cookie-recheado-catalogo.webp');
-  assert.equal(cookie.gallery[0].illustrative, true);
+  assert.equal(cookie.gallery[0].image, 'cookie-recheado-foto.webp');
+  assert.equal(cookie.gallery[0].illustrative, false);
   assert.equal(cookie.video.file, 'cookie-recheado-abrindo.mp4');
   assert.equal(cookie.video.showFirst, true);
   await access(new URL('../dist/videos/cookie-recheado-abrindo.mp4', import.meta.url));
@@ -88,6 +92,10 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.match(cookieCard.split('</article>')[0], /R\$\s15,00/);
   const natalCards = natal.split('<div id="products">')[1].split('<noscript>')[0];
   assert.ok(!natalCards.includes('brownie-supreme'));
+  const cheesecake = payload(natal).products.find(p => p.id === 'natal-cheesecake-raffaello');
+  assert.equal(cheesecake.illustrative, true);
+  assert.equal(cheesecake.gallery[0].illustrative, true);
+  await access(new URL('../dist/produtos/natal-cheesecake-raffaello/index.html', import.meta.url));
   assert.ok(natal.includes('href="/catalogo/"'));
   assert.ok(html.includes('href="/catalogo/" aria-current="page"'));
   assert.ok(!/__BODY_CLASS__|__FILTERS__|__COLLECTION_SWITCH__/.test(natal));
