@@ -77,7 +77,7 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   const miniDetail = await readFile(new URL('../dist/produtos/tortinha-manteiga-escocesa/index.html', import.meta.url), 'utf8');
   assert.equal(payload(miniDetail).collection, 'natal');
   const cookie = traditionalProducts.find(product => product.id === 'cookie-recheado');
-  assert.equal(cookie.priceCents, 1500);
+  assert.equal(cookie.priceCents, null);
   assert.equal(cookie.illustrative, false);
   assert.equal(cookie.gallery[0].image, 'cookie-recheado-foto.webp');
   assert.equal(cookie.gallery[0].illustrative, false);
@@ -85,11 +85,12 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.equal(cookie.video.showFirst, true);
   await access(new URL('../dist/videos/cookie-recheado-abrindo.mp4', import.meta.url));
   assert.deepEqual(cookie.variants.map(({ name, priceCents }) => [name, priceCents]), [
-    ['Nutella', 1500],
-    ['Kinder Bueno', 1500]
+    ['Nutella', null],
+    ['Kinder Bueno', null]
   ]);
   const cookieCard = html.split('<article class="product-card">').find(card => card.startsWith('<a ') && card.split('</article>')[0].includes('data-product="cookie-recheado"'));
-  assert.match(cookieCard.split('</article>')[0], /R\$\s15,00/);
+  assert.match(cookieCard.split('</article>')[0], /Escolher sabor/);
+  assert.doesNotMatch(cookieCard.split('</article>')[0], /R\$/);
   const natalCards = natal.split('<div id="products">')[1].split('<noscript>')[0];
   assert.ok(!natalCards.includes('brownie-supreme'));
   const cheesecake = payload(natal).products.find(p => p.id === 'natal-cheesecake-raffaello');

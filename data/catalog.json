@@ -182,19 +182,19 @@
         "label": "Cookie sendo partido ao meio",
         "showFirst": true
       },
-      "priceCents": 1500,
+      "priceCents": null,
       "availability": "consultar",
       "active": true,
       "variants": [
         {
           "id": "nutella",
           "name": "Nutella",
-          "priceCents": 1500
+          "priceCents": null
         },
         {
           "id": "kinder-bueno",
           "name": "Kinder Bueno",
-          "priceCents": 1500
+          "priceCents": null
         }
       ]
     }
