@@ -29,12 +29,18 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   assert.equal(payload(natal).collection, 'natal');
   assert.equal(payload(html).collection, 'tradicional');
   assert.deepEqual(payload(natal).products, payload(html).products);
-  assert.equal((natal.match(/<article class="product-card">/g) || []).length, 15);
+  assert.equal((natal.match(/<article class="product-card">/g) || []).length, 13);
+  assert.ok(natal.includes('12 a 15 pedaços'));
+  assert.ok(!payload(natal).products.some(product => ['natal-pave-morango', 'natal-cookie'].includes(product.id)));
   assert.equal(payload(natal).settings.showPrices, true);
   const christmasPrices = Object.fromEntries(payload(natal).products
     .filter(product => product.collection === 'natal' && product.priceCents !== null)
     .map(product => [product.id, product.priceCents]));
   assert.deepEqual(christmasPrices, {
+    'natal-morango': 25000,
+    'natal-ganache': 20000,
+    'natal-maracuja': 20000,
+    'natal-uva': 25000,
     'natal-manteiga-escocesa': 15000,
     'natal-ferreiro': 25000,
     'natal-pet-four-choco-100': 1590,

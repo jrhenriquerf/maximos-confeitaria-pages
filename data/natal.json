@@ -19,7 +19,7 @@
     },
     {
       "id": "natal-ganache",
-      "name": "Torta de Ganache",
+      "name": "Torta de Ganache de Chocolate",
       "category": "Tortas",
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
       "image": "natal-torta-ganache.webp",
@@ -29,14 +29,14 @@
           "alt": "Fatia da Torta de Ganache mostrando o recheio cremoso e a base escura"
         }
       ],
-      "priceCents": null,
+      "priceCents": 20000,
       "availability": "consultar",
       "active": true,
       "variants": []
     },
     {
       "id": "natal-maracuja",
-      "name": "Torta de Maracujá",
+      "name": "Torta de Maracujá Trufado",
       "category": "Tortas",
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
       "image": "natal-torta-maracuja.webp",
@@ -46,7 +46,7 @@
           "alt": "Fatia da torta de maracujá mostrando o recheio amarelo e a cobertura de chocolate"
         }
       ],
-      "priceCents": null,
+      "priceCents": 20000,
       "availability": "consultar",
       "active": true,
       "variants": []
@@ -63,7 +63,7 @@
           "alt": "Fatia da torta de morango com camadas de creme e chocolate"
         }
       ],
-      "priceCents": null,
+      "priceCents": 25000,
       "availability": "consultar",
       "active": true,
       "variants": []
@@ -75,7 +75,7 @@
       "description": "Seleção de Natal. Consulte tamanhos, valores e disponibilidade.",
       "image": "natal-torta-uva-ilustrativa.webp",
       "illustrative": true,
-      "priceCents": null,
+      "priceCents": 25000,
       "availability": "consultar",
       "active": true,
       "variants": []
@@ -122,7 +122,7 @@
       "illustrative": true,
       "priceCents": null,
       "availability": "consultar",
-      "active": true,
+      "active": false,
       "variants": []
     },
     {
@@ -134,7 +134,7 @@
       "illustrative": true,
       "priceCents": null,
       "availability": "consultar",
-      "active": true,
+      "active": false,
       "variants": []
     },
     {

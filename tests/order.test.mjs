@@ -71,6 +71,6 @@ test('sacola compartilhada conserva sobremesas de Natal e produtos tradicionais'
   assert.equal(cart.length, 2);
   const message = orderMessage(cart, products, '', false);
   assert.match(message, /1x Brownie Supreme/);
-  assert.match(message, /2x Torta de Maracujá \(Natal\)/);
+  assert.match(message, /2x Torta de Maracujá Trufado \(Natal\)/);
   assert.doesNotMatch(message, /R\$/);
 });
