@@ -37,13 +37,13 @@ for (const p of [...source.products, ...christmas.products.map(p => ({ ...p, col
   for (const photo of p.gallery ?? []) {
     const filename = await image(photo.image);
     if (!filename) fail('imagem da galeria');
-    gallery.push({ image: filename, alt: text(photo.alt, 160, 'descrição da imagem') });
+    gallery.push({ image: filename, alt: text(photo.alt, 160, 'descrição da imagem'), illustrative: photo.illustrative === true });
   }
   let video = null;
   if (p.video) {
     if (!/^[a-z0-9-]+\.mp4$/.test(p.video.file)) fail('arquivo de vídeo');
     await access(resolve(root, 'public/videos', p.video.file));
-    video = { file: p.video.file, label: text(p.video.label, 160, 'descrição do vídeo') };
+    video = { file: p.video.file, label: text(p.video.label, 160, 'descrição do vídeo'), showFirst: p.video.showFirst === true };
   }
   products.push({ collection, id, name: text(p.name, 120, 'nome'), category: text(p.category, 60, 'categoria'), description: text(p.description, 2000, 'descrição'), image: await image(p.image), gallery, video, illustrative: p.illustrative === true, priceCents: price(p.priceCents), availability: p.availability, active: true, featured: p.featured === true, variants });
 }

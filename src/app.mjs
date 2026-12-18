@@ -37,7 +37,13 @@ function rotateCard(card, initialDelay, delay) {
   const product = products.find(item => item.id === link.dataset.product);
   if (!product?.image || !product.gallery?.length) return () => {};
   const photo = link.querySelector('img');
-  const photos = [{ image: product.image, alt: product.name }, ...product.gallery];
+  const photos = [{ image: product.image, alt: product.name, illustrative: product.illustrative }, ...product.gallery];
+  const label = link.querySelector('.illustrative-label');
+  function showPhoto(slide, src) {
+    photo.src = src;
+    photo.alt = slide.alt;
+    if (label) label.hidden = !slide.illustrative;
+  }
   let index = 0;
   let timer;
   let active = true;
@@ -54,8 +60,7 @@ function rotateCard(card, initialDelay, delay) {
       await image.decode();
       if (!active) return;
       if (!productDialog.open && !cartDialog.open) {
-        photo.src = image.src;
-        photo.alt = next.alt;
+        showPhoto(next, image.src);
       }
     } catch {
       // Keep the current photo visible if the next image fails to load.
@@ -66,8 +71,7 @@ function rotateCard(card, initialDelay, delay) {
   return () => {
     active = false;
     clearTimeout(timer);
-    photo.src = '/images/' + product.image;
-    photo.alt = product.name;
+    showPhoto(photos[0], '/images/' + product.image);
   };
 }
 
@@ -132,7 +136,7 @@ function renderProducts() {
   document.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('active', b.dataset.filter === category); b.setAttribute('aria-pressed', String(b.dataset.filter === category)); });
 }
 function renderDetailImages(container, product, cover) {
-  const photos = [...(cover ? [{ image: cover, alt: product.name }] : []), ...(product.gallery ?? [])];
+  const photos = [...(cover ? [{ image: cover, alt: product.name, illustrative: product.illustrative }] : []), ...(product.gallery ?? [])];
   const first = photos[0];
   container.innerHTML = first ? `<img class="detail-photo" src="/images/${escape(first.image)}" alt="${escape(first.alt)}" width="960" height="1440">` : '<div class="detail-photo photo-pending"><img src="/images/mini-transparent.webp" alt=""><span>Fotografia em breve</span></div>';
   if (first && product.illustrative) {
@@ -146,12 +150,18 @@ function renderDetailImages(container, product, cover) {
   }
 
   container.insertAdjacentHTML('beforeend', `<div class="gallery-controls" role="group" aria-label="${product.video ? 'Galeria do produto' : 'Fotos do produto'}">
-    <button type="button" aria-label="Foto anterior">‹</button>
+    <button type="button" aria-label="Item anterior da galeria">‹</button>
     <span role="status" aria-atomic="true"></span>
-    <button type="button" aria-label="Próxima foto">›</button>
+    <button type="button" aria-label="Próximo item da galeria">›</button>
   </div>`);
+  if (product.video) {
+    container.insertAdjacentHTML('beforeend', '<button class="gallery-video-toggle" type="button">Ver vídeo</button>');
+  }
   const photo = container.querySelector('.detail-photo');
+  const label = container.querySelector('.detail-illustrative-label');
+  const videoToggle = container.querySelector('.gallery-video-toggle');
   const video = container.querySelector('video');
+  if (video && first) video.poster = '/images/' + first.image;
   const controls = container.querySelector('.gallery-controls');
   const status = controls.querySelector('[role="status"]');
   const [previous, next] = controls.querySelectorAll('button');
@@ -170,13 +180,21 @@ function renderDetailImages(container, product, cover) {
     } else if (!video.hasAttribute('src')) {
       video.src = '/videos/' + product.video.file;
     }
+    if (label) label.hidden = !slide?.illustrative;
+    if (videoToggle) videoToggle.textContent = slide ? 'Ver vídeo' : 'Voltar às fotos';
     const position = `${current + 1} de ${slideCount}`;
-    status.textContent = product.video ? `${position} · ${slide ? 'Foto + vídeo' : 'Vídeo'}` : position;
+    status.textContent = product.video ? `${position} · ${slide ? 'Foto' : 'Vídeo'}` : position;
     status.setAttribute('aria-label', `${slide ? 'Foto' : 'Vídeo'} ${position}. ${slide?.alt ?? product.video.label}`);
-    if (product.video) {
-      previous.setAttribute('aria-label', slide ? 'Ver vídeo' : 'Voltar à foto');
-      next.setAttribute('aria-label', slide ? 'Ver vídeo' : 'Voltar à foto');
-    }
+  }
+  if (videoToggle) {
+    videoToggle.onclick = () => {
+      if (!video.hidden) {
+        showSlide(0);
+        return;
+      }
+      showSlide(photos.length);
+      video.play().catch(() => {});
+    };
   }
   previous.onclick = () => showSlide(current - 1);
   next.onclick = () => showSlide(current + 1);
@@ -185,7 +203,7 @@ function renderDetailImages(container, product, cover) {
     event.preventDefault();
     showSlide(current + (event.key === 'ArrowLeft' ? -1 : 1));
   };
-  showSlide(0);
+  showSlide(product.video?.showFirst ? photos.length : 0);
 }
 function showProduct(id, changeUrl = true) {
   stopPreview();

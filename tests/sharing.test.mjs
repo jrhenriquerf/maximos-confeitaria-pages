@@ -75,6 +75,11 @@ test('prévia usa URL pública estável, imagem JPEG e metadados presentes no HT
   const cookie = traditionalProducts.find(product => product.id === 'cookie-recheado');
   assert.equal(cookie.priceCents, 1500);
   assert.equal(cookie.illustrative, false);
+  assert.equal(cookie.gallery[0].image, 'cookie-recheado-catalogo.webp');
+  assert.equal(cookie.gallery[0].illustrative, true);
+  assert.equal(cookie.video.file, 'cookie-recheado-abrindo.mp4');
+  assert.equal(cookie.video.showFirst, true);
+  await access(new URL('../dist/videos/cookie-recheado-abrindo.mp4', import.meta.url));
   assert.deepEqual(cookie.variants.map(({ name, priceCents }) => [name, priceCents]), [
     ['Nutella', 1500],
     ['Kinder Bueno', 1500]

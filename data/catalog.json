@@ -154,6 +154,18 @@
       "category": "Cookies",
       "description": "Cookie individual com recheio de Nutella ou Kinder Bueno.",
       "image": "cookie-recheado-foto.webp",
+      "gallery": [
+        {
+          "image": "cookie-recheado-catalogo.webp",
+          "alt": "Cookie de chocolate inteiro em um prato sobre fundo bege",
+          "illustrative": true
+        }
+      ],
+      "video": {
+        "file": "cookie-recheado-abrindo.mp4",
+        "label": "Cookie sendo partido ao meio",
+        "showFirst": true
+      },
       "priceCents": 1500,
       "availability": "consultar",
       "active": true,
