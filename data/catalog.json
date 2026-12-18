@@ -136,14 +136,31 @@
       "name": "Torta de Manteiga Escocesa",
       "category": "Tortas",
       "description": "Torta com recheio de manteiga escocesa e cobertura de chocolate.",
-      "image": "torta-manteiga-escocesa.webp",
+      "image": "torta-manteiga-escocesa-pica-pau.webp",
+      "illustrative": true,
       "gallery": [
         {
           "image": "natal-torta-manteiga-escocesa.webp",
           "alt": "Torta de Manteiga Escocesa inteira com cobertura de chocolate"
+        },
+        {
+          "image": "torta-manteiga-escocesa.webp",
+          "alt": "Fatias da torta de manteiga escocesa com cobertura de chocolate"
         }
       ],
       "priceCents": null,
+      "availability": "consultar",
+      "active": true,
+      "variants": []
+    },
+    {
+      "id": "tortinha-manteiga-escocesa",
+      "name": "Tortinha de Manteiga Escocesa do Pica-Pau",
+      "category": "Tortinhas",
+      "description": "Porção individual com recheio de manteiga escocesa e cobertura de chocolate.",
+      "image": "tortinha-manteiga-escocesa-pica-pau.webp",
+      "illustrative": true,
+      "priceCents": 1000,
       "availability": "consultar",
       "active": true,
       "variants": []
@@ -164,6 +181,29 @@
       "availability": "consultar",
       "active": true,
       "variants": []
+    },
+    {
+      "id": "cookie-recheado",
+      "name": "Cookie Recheado",
+      "category": "Cookies",
+      "description": "Cookie individual com recheio de Nutella ou Kinder Bueno.",
+      "image": "cookie-recheado-ilustrativo.webp",
+      "illustrative": true,
+      "priceCents": 1500,
+      "availability": "consultar",
+      "active": true,
+      "variants": [
+        {
+          "id": "nutella",
+          "name": "Nutella",
+          "priceCents": 1500
+        },
+        {
+          "id": "kinder-bueno",
+          "name": "Kinder Bueno",
+          "priceCents": 1500
+        }
+      ]
     }
   ]
 }

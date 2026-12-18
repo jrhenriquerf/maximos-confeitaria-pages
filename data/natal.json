@@ -5,8 +5,13 @@
       "name": "Torta de Manteiga Escocesa",
       "category": "Tortas",
       "description": "Torta com recheio de manteiga escocesa e cobertura de chocolate.",
-      "image": "natal-torta-manteiga-escocesa.webp",
+      "image": "torta-manteiga-escocesa-pica-pau.webp",
+      "illustrative": true,
       "gallery": [
+        {
+          "image": "natal-torta-manteiga-escocesa.webp",
+          "alt": "Torta de manteiga escocesa inteira com cobertura de chocolate"
+        },
         {
           "image": "natal-torta-manteiga-escocesa-fatias.webp",
           "alt": "Duas fatias da torta de manteiga escocesa com recheio dourado e cobertura de chocolate"
